@@ -10,6 +10,7 @@ import { TextFieldPage } from "pages/text-field.slint";
 import { TextAreaPage } from "pages/text-area.slint";
 import { ScrollBarPage } from "pages/scroll-bar.slint";
 import { ScrollAreaPage } from "pages/scroll-area.slint";
+import { DetailsListPage } from "pages/details-list.slint";
 import { FieldLabelPage } from "pages/field-label.slint";
 import { HeadingPage } from "pages/heading.slint";
 
@@ -23,6 +24,7 @@ export enum Page {
     text-area,
     scroll-bar,
     scroll-area,
+    details-list,
     field-label,
     heading,
 }
@@ -41,6 +43,7 @@ export component PageView inherits Rectangle {
         if root.page == Page.text-area: TextAreaPage { }
         if root.page == Page.scroll-bar: ScrollBarPage { }
         if root.page == Page.scroll-area: ScrollAreaPage { }
+        if root.page == Page.details-list: DetailsListPage { }
         if root.page == Page.field-label: FieldLabelPage { }
         if root.page == Page.heading: HeadingPage { }
     }

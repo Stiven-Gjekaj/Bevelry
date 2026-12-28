@@ -40,6 +40,7 @@ pages! {
     text_area "TextArea" TextArea 410 x 455
     scroll_bar "ScrollBar" ScrollBar 480 x 230
     scroll_area "ScrollArea" ScrollArea 320 x 185
+    details_list "DetailsList" DetailsList 360 x 400
     field_label "FieldLabel" FieldLabel 260 x 75
     heading "Heading" Heading 200 x 75
 }

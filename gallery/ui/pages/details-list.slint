@@ -1,0 +1,46 @@
+import { DetailsList, ListColumn, ListRow, WidgetState } from "@bevelry";
+import { Sample } from "base.slint";
+
+export component DetailsListPage inherits VerticalLayout {
+    property <[ListRow]> rows: [
+        { cells: [{ text: "Notes", icon: Sample.icon }, { text: "12" }, { tags: [{ text: "draft", color: #c06a10 }, { text: "home", color: #2e8b57 }] }] },
+        { cells: [{ text: "Letters", bold: true }, { text: "1024" }, { text: "Bold name" }] },
+        { cells: [{ text: "Budget" }, { text: "7", color: #c03020 }, { text: "A cell with a color" }] },
+        { cells: [{ text: "Archive" }, { text: "380" }, { text: "A muted row" }], muted: true },
+        { cells: [{ text: "Music" }, { text: "51" }, { tags: [{ text: "loud", color: #7040b0 }] }] },
+        { cells: [{ text: "Maps" }, { text: "9" }, { text: "A long text that does not fit in the last column of the list" }] },
+        { cells: [{ text: "Photos" }, { text: "2210" }, { text: "" }] },
+        { cells: [{ text: "Recipes" }, { text: "64" }, { text: "" }] },
+    ];
+    property <[ListColumn]> columns: [
+        { title: "Name", width: 110px },
+        { title: "Size", width: 70px, align: TextHorizontalAlignment.right },
+        { title: "About", width: 120px },
+    ];
+    padding: 12px;
+    spacing: 10px;
+    DetailsList {
+        height: 170px;
+        columns: root.columns;
+        rows: root.rows;
+        current-index: 0;
+        sort-column: 0;
+        show-row: 2;
+        show-header: 1;
+        show-state: WidgetState.hover;
+    }
+    DetailsList {
+        height: 110px;
+        columns: root.columns;
+        rows: root.rows;
+        sort-column: 1;
+        sort-descending: true;
+        show-header: 1;
+        show-state: WidgetState.pressed;
+    }
+    DetailsList {
+        height: 70px;
+        columns: root.columns;
+        empty-text: "This list has no rows.";
+    }
+}

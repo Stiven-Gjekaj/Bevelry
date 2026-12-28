@@ -287,3 +287,27 @@ fn the_thumb_stays_under_the_pointer_during_a_drag() {
         assert_eq!(direct, back, "{}", look.name);
     }
 }
+
+#[test]
+fn a_list_moves_with_the_keyboard_and_shows_the_row() {
+    for look in LOOKS {
+        let stage = open(Page::DetailsList, look, 360, 400);
+        // The second list has no selected row at the start.
+        let rows = |stage: &Stage| part(&draw(stage), 14, 634 - 427 + 12, 300, 75);
+        let start = rows(&stage);
+        click(&stage, 60.0, 230.0);
+        leave(&stage);
+        let first = rows(&stage);
+        assert_ne!(start, first, "a click selects, {}", look.name);
+        key(&stage, Key::End);
+        let last = rows(&stage);
+        assert_ne!(first, last, "the last row comes into view, {}", look.name);
+        key(&stage, Key::Home);
+        assert_eq!(
+            first,
+            rows(&stage),
+            "the first row comes back, {}",
+            look.name
+        );
+    }
+}

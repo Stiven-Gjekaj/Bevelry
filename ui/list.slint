@@ -1,0 +1,327 @@
+// A list with columns and headers, like the details view of a file manager.
+// It makes only the rows that are in view, so a long list stays fast.
+
+import { SurfaceStyle, WidgetState } from "style.slint";
+import { Theme } from "theme.slint";
+import { ScrollArea } from "scroll.slint";
+import { FocusRing, Label, Looks, Surface } from "surface.slint";
+
+export struct ListColumn {
+    title: string,
+    width: length,
+    align: TextHorizontalAlignment,
+}
+
+// A small box with a text in a color.
+export struct ListTag {
+    text: string,
+    color: color,
+}
+
+export struct ListCell {
+    text: string,
+    // The color of the text. The transparent color selects the color of the
+    // theme.
+    color: color,
+    bold: bool,
+    icon: image,
+    // A cell with tags draws the tags after its text.
+    tags: [ListTag],
+}
+
+export struct ListRow {
+    cells: [ListCell],
+    // Draws the row in a weak color.
+    muted: bool,
+}
+
+component Chip inherits Rectangle {
+    in property <ListTag> tag;
+    // The color of the text of the row. It tells if the row is dark.
+    in property <color> ink;
+    property <bool> on-dark: root.ink.to-hsv().value > 0.5;
+    height: 16px;
+    width: chip-text.preferred-width + 12px;
+    border-radius: Theme.list.row-selected.radius;
+    background: root.tag.color.with-alpha(root.on-dark ? 0.3 : 0.18);
+    border-width: 1px;
+    border-color: root.tag.color.with-alpha(0.7);
+    chip-text := Text {
+        text: root.tag.text;
+        color: root.on-dark ? root.tag.color.brighter(0.7) : root.tag.color.darker(0.5);
+        font-family: Theme.font-family;
+        font-size: Theme.text.size - 1px;
+    }
+}
+
+component SortArrow inherits Rectangle {
+    in property <bool> down;
+    width: 9px;
+    height: 5px;
+    // An open arrow of one pixel steps.
+    for i in 9: Rectangle {
+        property <int> rise: i < 5 ? i : 8 - i;
+        x: i * 1px;
+        y: (root.down ? self.rise : 4 - self.rise) * 1px;
+        width: 1px;
+        height: 1px;
+        background: Theme.list.sort-arrow;
+    }
+}
+
+export component DetailsList inherits Rectangle {
+    // The list writes the width of a column when the person drags the edge of
+    // its header.
+    in-out property <[ListColumn]> columns;
+    in property <[ListRow]> rows;
+    // The column of the sort, or -1, and its order. The application sorts.
+    in property <int> sort-column: -1;
+    in property <bool> sort-descending;
+    // The position in `rows` of the selected row, or -1.
+    in-out property <int> current-index: -1;
+    // The text of a list with no rows.
+    in property <string> empty-text;
+    // Holds one row or one header in one state, for a gallery or a test.
+    in property <int> show-row: -1;
+    in property <int> show-header: -1;
+    in property <WidgetState> show-state;
+    // The person selects a row.
+    callback selected(int);
+    // The person clicks the header of a column.
+    callback sort(int);
+    // The person opens a row with a double click or with Enter.
+    callback activated(int);
+
+    property <length> rh: Theme.list.row-height;
+    // The edge around the list. A theme with no line around it has none.
+    property <length> edge: Theme.list.surface.outer-light == transparent ? 0px : 2px;
+    property <int> first: max(0, floor(area.offset / root.rh));
+    property <int> visible-count: ceil(area.height / root.rh) + 1;
+
+    public function show-current() {
+        if root.current-index >= 0 {
+            if root.current-index * root.rh < area.offset {
+                area.scroll-to(root.current-index * root.rh);
+            } else if (root.current-index + 1) * root.rh > area.offset + area.height {
+                area.scroll-to((root.current-index + 1) * root.rh - area.height);
+            }
+        }
+    }
+
+    function select(index: int) {
+        if index != root.current-index {
+            root.current-index = index;
+            root.selected(index);
+        }
+    }
+
+    function move-to(index: int) {
+        if root.rows.length > 0 {
+            root.select(clamp(index, 0, root.rows.length - 1));
+            root.show-current();
+        }
+    }
+
+    accessible-role: list;
+    accessible-item-count: root.rows.length;
+    forward-focus: focus;
+    min-height: Theme.list.header-height + 2 * root.rh;
+    min-width: 60px;
+    clip: true;
+
+    Surface { look: Theme.list.surface; }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.UpArrow { root.move-to(root.current-index - 1); return accept; }
+            if event.text == Key.DownArrow { root.move-to(root.current-index + 1); return accept; }
+            if event.text == Key.Home { root.move-to(0); return accept; }
+            if event.text == Key.End { root.move-to(root.rows.length - 1); return accept; }
+            if event.text == Key.PageUp { root.move-to(root.current-index - max(1, root.visible-count - 2)); return accept; }
+            if event.text == Key.PageDown { root.move-to(root.current-index + max(1, root.visible-count - 2)); return accept; }
+            if event.text == "\n" && root.current-index >= 0 {
+                root.activated(root.current-index);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    VerticalLayout {
+        padding: root.edge;
+
+        // The headers.
+        Rectangle {
+            height: Theme.list.header-height;
+            clip: true;
+            Surface { look: Theme.list.header.normal; }
+            HorizontalLayout {
+                for column[c] in root.columns: Rectangle {
+                    property <bool> last: c == root.columns.length - 1;
+                    property <WidgetState> state: Looks.resolve(root.show-header == c ? root.show-state : WidgetState.live,
+                        true, header-touch.pressed, header-touch.has-hover, false);
+                    property <SurfaceStyle> look: Looks.pick(Theme.list.header, self.state);
+                    min-width: self.last ? min(column.width, 30px) : column.width;
+                    max-width: self.last ? 100000px : column.width;
+                    horizontal-stretch: self.last ? 1 : 0;
+                    clip: true;
+                    accessible-role: button;
+                    accessible-label: column.title;
+                    accessible-action-default => { root.sort(c); }
+
+                    Surface { look: look; }
+
+                    if c == root.sort-column && !Theme.list.sort-arrow-after-title: SortArrow {
+                        x: Math.floor((parent.width - self.width) / 2px) * 1px;
+                        y: 1px;
+                        down: root.sort-descending;
+                    }
+
+                    HorizontalLayout {
+                        padding-left: 6px;
+                        padding-right: 6px;
+                        spacing: 6px;
+                        alignment: column.align == TextHorizontalAlignment.right ? end
+                            : column.align == TextHorizontalAlignment.center ? center : start;
+                        Label {
+                            text: column.title;
+                            ink: look.text;
+                            offset: state == WidgetState.pressed ? Theme.button.press-offset : 0px;
+                        }
+                        if c == root.sort-column && Theme.list.sort-arrow-after-title: SortArrow {
+                            y: Math.floor((parent.height - self.height) / 2px) * 1px;
+                            down: root.sort-descending;
+                        }
+                    }
+
+                    header-touch := TouchArea {
+                        clicked => { root.sort(c); }
+                    }
+
+                    // The line between two headers.
+                    if Theme.list.header.normal.outer-light == transparent: Rectangle {
+                        x: parent.width - 1px;
+                        width: 1px;
+                        background: Theme.list.sort-arrow.with-alpha(0.35);
+                    }
+                    // A drag on the edge changes the width of the column.
+                    if !last: TouchArea {
+                        x: parent.width - 5px;
+                        width: 5px;
+                        mouse-cursor: col-resize;
+                        moved => {
+                            if self.pressed {
+                                // The edge follows the pointer, so this
+                                // distance is only the part that is left.
+                                column.width = max(30px, column.width + self.mouse-x - self.pressed-x);
+                            }
+                        }
+                    }
+                }
+            }
+            if Theme.list.header.normal.outer-light == transparent: Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                background: Theme.list.sort-arrow.with-alpha(0.35);
+            }
+        }
+
+        area := ScrollArea {
+            content-height: root.rows.length * root.rh;
+
+            for i in root.visible-count: Rectangle {
+                property <int> index: root.first + i;
+                property <ListRow> data: root.rows[self.index];
+                property <bool> selected: self.index == root.current-index;
+                property <bool> hover: row-touch.has-hover
+                    || (root.show-row == self.index && root.show-state == WidgetState.hover);
+                property <SurfaceStyle> look: self.selected ? Theme.list.row-selected : Theme.list.row-hover;
+                property <color> ink: self.selected ? Theme.list.row-selected.text
+                    : self.data.muted ? Theme.text.muted
+                    : Theme.list.surface.text;
+                visible: self.index < root.rows.length;
+                accessible-role: list-item;
+                accessible-label: self.data.cells[0].text;
+                accessible-item-index: self.index;
+                accessible-item-selectable: true;
+                accessible-item-selected: self.selected;
+                accessible-action-default => {
+                    root.select(self.index);
+                    root.activated(self.index);
+                }
+                x: 0;
+                y: self.index * root.rh;
+                width: area.visible-width;
+                height: root.rh;
+
+                if selected || hover: Surface {
+                    look: look;
+                    x: Theme.list.row-inset;
+                    width: parent.width - 2 * Theme.list.row-inset;
+                    y: Theme.list.row-inset / 2;
+                    height: parent.height - Theme.list.row-inset / 2;
+                }
+                if selected && focus.has-focus: FocusRing {
+                    x: Theme.list.row-inset;
+                    width: parent.width - 2 * Theme.list.row-inset;
+                    y: Theme.list.row-inset / 2;
+                    height: parent.height - Theme.list.row-inset / 2;
+                }
+
+                HorizontalLayout {
+                    for column[c] in root.columns: Rectangle {
+                        property <bool> last: c == root.columns.length - 1;
+                        property <ListCell> cell: data.cells[c];
+                        min-width: self.last ? min(column.width, 30px) : column.width;
+                        max-width: self.last ? 100000px : column.width;
+                        horizontal-stretch: self.last ? 1 : 0;
+                        clip: true;
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            padding-right: 6px;
+                            spacing: 4px;
+                            alignment: column.align == TextHorizontalAlignment.right ? end
+                                : column.align == TextHorizontalAlignment.center ? center : start;
+                            if cell.icon.width > 0: Image {
+                                source: cell.icon;
+                                width: 16px;
+                                height: 16px;
+                                y: (parent.height - 16px) / 2;
+                            }
+                            if cell.text != "": Label {
+                                text: cell.text;
+                                ink: cell.color != transparent && !selected ? cell.color : ink;
+                                weight: cell.bold ? 600 : 400;
+                            }
+                            for tag in cell.tags: Chip {
+                                y: (parent.height - self.height) / 2;
+                                tag: tag;
+                                ink: ink;
+                            }
+                        }
+                    }
+                }
+
+                row-touch := TouchArea {
+                    clicked => {
+                        focus.focus();
+                        root.select(parent.index);
+                    }
+                    double-clicked => {
+                        root.select(parent.index);
+                        root.activated(parent.index);
+                    }
+                }
+            }
+        }
+    }
+
+    if root.rows.length == 0: Text {
+        y: Theme.list.header-height + 15px;
+        text: root.empty-text;
+        color: Theme.text.muted;
+        font-family: Theme.font-family;
+        font-size: Theme.text.size;
+        horizontal-alignment: center;
+    }
+}

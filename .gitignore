@@ -1,0 +1,8 @@
+# The output of cargo. It is made from the source.
+/target/
+
+# macOS writes these into every directory it looks at.
+.DS_Store
+
+# The settings of the assistant that a contributor uses.
+.claude/

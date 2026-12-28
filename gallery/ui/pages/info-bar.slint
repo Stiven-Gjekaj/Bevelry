@@ -1,0 +1,8 @@
+import { InfoBar } from "@bevelry";
+import { Sheet } from "base.slint";
+
+export component InfoBarPage inherits Sheet {
+    InfoBar { width: 360px; text: "The application blocked a window."; }
+    InfoBar { width: 360px; text: "The pointer is on the close button."; show-hover: true; }
+    InfoBar { width: 200px; text: "A long text that does not fit in the bar."; }
+}

@@ -333,3 +333,14 @@ fn a_tab_opens_with_a_click() {
         );
     }
 }
+
+#[test]
+fn an_information_bar_closes() {
+    for look in LOOKS {
+        let stage = open(Page::InfoBar, look, 385, 120);
+        let before = draw(&stage);
+        click(&stage, 359.0, 25.0);
+        leave(&stage);
+        assert_ne!(before.as_bytes(), draw(&stage).as_bytes(), "{}", look.name);
+    }
+}

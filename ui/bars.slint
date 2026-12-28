@@ -49,3 +49,73 @@ export component StatusBar inherits Rectangle {
         ink: Theme.bar.status.text;
     }
 }
+
+// A yellow bar that holds a message for the person, with a button that closes
+// it. A bar with no text has no height.
+export component InfoBar inherits Rectangle {
+    in-out property <string> text;
+    // Marks the close button as if the pointer is on it, for a gallery or a
+    // test.
+    in property <bool> show-hover;
+    callback closed();
+
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+    height: self.text == "" ? 0px : 26px;
+    visible: self.text != "";
+    Surface { look: Theme.bar.info; }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.bar.info-line;
+    }
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 4px;
+        spacing: 6px;
+        // A warning sign.
+        Rectangle {
+            width: 15px;
+            Path {
+                width: 15px;
+                height: 14px;
+                y: (parent.height - self.height) / 2;
+                viewbox-width: 15;
+                viewbox-height: 14;
+                commands: "M 7.5 1 L 14 13 L 1 13 Z";
+                fill: Theme.bar.info-mark;
+                stroke: Theme.bar.info-mark-line;
+                stroke-width: 1px;
+            }
+            Rectangle { x: 7px; y: (parent.height - 14px) / 2 + 5px; width: 1px; height: 4px; background: Theme.bar.info-mark-line; }
+            Rectangle { x: 7px; y: (parent.height - 14px) / 2 + 10px; width: 1px; height: 1px; background: Theme.bar.info-mark-line; }
+        }
+        Label {
+            text: root.text;
+            ink: Theme.bar.info.text;
+            horizontal-stretch: 1;
+        }
+        close := Rectangle {
+            property <color> ink: touch.has-hover || root.show-hover ? Theme.text.link : Theme.bar.info.text;
+            width: 18px;
+            accessible-role: button;
+            accessible-label: @tr("Close");
+            accessible-action-default => { root.close(); }
+            // The cross is two rows of steps.
+            Rectangle {
+                width: 8px;
+                height: 7px;
+                for i in 7: Rectangle { x: i * 1px; y: i * 1px; width: 2px; height: 1px; background: close.ink; }
+                for i in 7: Rectangle { x: i * 1px; y: 6px - i * 1px; width: 2px; height: 1px; background: close.ink; }
+            }
+            touch := TouchArea {
+                clicked => { root.close(); }
+            }
+        }
+    }
+
+    function close() {
+        root.text = "";
+        root.closed();
+    }
+}

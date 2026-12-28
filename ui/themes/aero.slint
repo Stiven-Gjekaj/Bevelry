@@ -1,0 +1,192 @@
+// The light form of the Aero theme: glass, soft light, and round corners.
+
+import { ControlStyle, SurfaceStyle, ThemeStyle } from "../style.slint";
+
+export global Aero {
+    // A box with a dark line, a light line inside it, and round corners.
+    pure function glass(face: brush, text: color, line: color, shine: color, radius: length) -> SurfaceStyle {
+        { face: face, text: text, outer-light: line, outer-dark: line, inner-light: shine, inner-dark: shine, radius: radius }
+    }
+    // A box with no line.
+    pure function flat(face: brush, text: color) -> SurfaceStyle {
+        glass(face, text, transparent, transparent, 0px)
+    }
+
+    property <color> ink: #000000;
+    property <color> faded: #8b9095;
+    property <color> shine: #ffffffb4;
+
+    property <SurfaceStyle> raised: glass(@linear-gradient(180deg, #f8f9fb 0%, #edeff2 48%, #dfe2e7 52%, #d2d7dd 100%), ink, #737b86, shine, 3px);
+    property <SurfaceStyle> lit: glass(@linear-gradient(180deg, #eef8fe 0%, #d6eefb 48%, #bce2f8 52%, #abd8f1 100%), ink, #3f84b8, shine, 3px);
+    property <SurfaceStyle> held: glass(@linear-gradient(180deg, #dfeff8 0%, #bedef0 48%, #95cae6 52%, #74b5d7 100%), ink, #2b6590, transparent, 3px);
+    property <SurfaceStyle> dull: glass(#f3f4f5, faded, #b1b5ba, transparent, 3px);
+    property <SurfaceStyle> marked: glass(@linear-gradient(180deg, #f8f9fb 0%, #edeff2 48%, #dfe2e7 52%, #d2d7dd 100%), ink, #3f84b8, shine, 3px);
+
+    property <ControlStyle> combo-button: {
+        normal: flat(transparent, ink),
+        hover: flat(transparent, ink),
+        pressed: flat(transparent, ink),
+        focused: flat(transparent, ink),
+        disabled: flat(transparent, faded),
+    };
+    property <SurfaceStyle> thumb-lit: glass(@linear-gradient(90deg, #e6f5fd 0%, #bfe5fa 48%, #aadaf3 52%, #bae3f7 100%), ink, #3f84b8, shine, 2px);
+    property <SurfaceStyle> thumb-held: glass(@linear-gradient(90deg, #dfeff8 0%, #bedef0 48%, #95cae6 52%, #74b5d7 100%), ink, #2b6590, transparent, 2px);
+
+    out property <ThemeStyle> style: {
+        face: #eff0f2,
+        content: #ffffff,
+        text: {
+            size: 12px,
+            heading-size: 15px,
+            body: ink,
+            heading: #1f3c60,
+            muted: #5b6978,
+            link: #0a63c4,
+            placeholder: #898f96,
+            placeholder-italic: true,
+            disabled-shadow: transparent,
+            selection: #2f8fee,
+            selection-text: #ffffff,
+        },
+        focus: { ring: #2f8fee, dotted: false },
+        button: {
+            height: 23px,
+            min-width: 75px,
+            press-offset: 0px,
+            push: { normal: raised, hover: lit, pressed: held, focused: marked, disabled: dull },
+            primary: { normal: marked, hover: lit, pressed: held, focused: marked, disabled: dull },
+            command: {
+                normal: flat(transparent, #1f3c60),
+                hover: glass(@linear-gradient(180deg, #fbfdff 0%, #e5effa 48%, #d3e4f5 52%, #e0edf9 100%), #1f3c60, #8aa6ca, shine, 3px),
+                pressed: glass(@linear-gradient(180deg, #dfeff8 0%, #bedef0 48%, #95cae6 52%, #74b5d7 100%), #1f3c60, #2b6590, transparent, 3px),
+                focused: flat(transparent, #1f3c60),
+                disabled: flat(transparent, faded),
+            },
+        },
+        check: {
+            square: {
+                normal: glass(@linear-gradient(135deg, #d9dce0 0%, #ffffff 100%), #3d5794, #878c92, transparent, 0px),
+                hover: glass(@linear-gradient(135deg, #dcf5fb 0%, #acdcf6 100%), #3d5794, #78b0e6, transparent, 0px),
+                pressed: glass(@linear-gradient(135deg, #a9d5ec 0%, #d2ecf8 100%), #3d5794, #2b6590, transparent, 0px),
+                focused: glass(@linear-gradient(135deg, #d9dce0 0%, #ffffff 100%), #3d5794, #4f98e0, transparent, 0px),
+                disabled: glass(#f3f4f5, faded, #b1b5ba, transparent, 0px),
+            },
+        },
+        field: {
+            height: 23px,
+            field: {
+                normal: glass(#ffffff, ink, #a8adb5, transparent, 2px),
+                hover: glass(#ffffff, ink, #78b0e6, transparent, 2px),
+                pressed: glass(#ffffff, ink, #4f98e0, transparent, 2px),
+                focused: glass(#ffffff, ink, #4f98e0, transparent, 2px),
+                disabled: glass(#f3f4f5, faded, #b1b5ba, transparent, 2px),
+            },
+            combo: { normal: raised, hover: lit, pressed: held, focused: marked, disabled: dull },
+            combo-button: combo-button,
+            combo-button-width: 17px,
+        },
+        popup: {
+            surface: glass(#ffffff, ink, #939aa2, transparent, 0px),
+            row-selected: flat(#2f8fee, #ffffff),
+            row-height: 20px,
+            shadow: #00000048,
+        },
+        scroll: {
+            width: 17px,
+            track: @linear-gradient(90deg, #e0e2e4 0%, #eceef0 20%, #f8f8fa 100%),
+            track-dots: transparent,
+            arrow: {
+                normal: flat(transparent, #59616a),
+                hover: thumb-lit,
+                pressed: thumb-held,
+                focused: flat(transparent, #59616a),
+                disabled: flat(transparent, faded),
+            },
+            thumb: {
+                normal: glass(@linear-gradient(90deg, #f5f6f8 0%, #e9ebee 48%, #d7dade 52%, #e2e5e8 100%), #59616a, #8f959c, shine, 2px),
+                hover: thumb-lit,
+                pressed: thumb-held,
+                focused: thumb-lit,
+                disabled: dull,
+            },
+            grip: #59616a,
+        },
+        list: {
+            surface: flat(#ffffff, ink),
+            header: {
+                normal: flat(@linear-gradient(180deg, #ffffff 0%, #ffffff 40%, #f1f3f7 100%), #48607c),
+                hover: flat(@linear-gradient(180deg, #f1f8fd 0%, #e0effa 100%), #48607c),
+                pressed: flat(@linear-gradient(180deg, #d7e9f6 0%, #c4def0 100%), #48607c),
+                focused: flat(@linear-gradient(180deg, #ffffff 0%, #ffffff 40%, #f1f3f7 100%), #48607c),
+                disabled: flat(@linear-gradient(180deg, #ffffff 0%, #ffffff 40%, #f1f3f7 100%), faded),
+            },
+            header-height: 25px,
+            sort-arrow: #90a1b4,
+            sort-arrow-after-title: false,
+            row-height: 22px,
+            row-hover: glass(#e3f2fc, ink, #74bde4, transparent, 3px),
+            row-selected: glass(@linear-gradient(180deg, #deecfb 0%, #bfd9f9 100%), #000000, #7a9fcc, transparent, 3px),
+            row-inset: 2px,
+        },
+        frame: {
+            active: glass(@linear-gradient(180deg, #e2edf9 0%, #c4d9f0 30%, #aec9e7 75%, #a2bfe0 100%), ink, #46668c, #ffffffac, 7px),
+            inactive: glass(@linear-gradient(180deg, #ecf1f7 0%, #dae4ef 40%, #cddae9 100%), ink, #8296ae, #ffffffac, 7px),
+            edge: 7px,
+            title-top: 0px,
+            title-height: 29px,
+            title: flat(transparent, #193452),
+            title-inactive: flat(transparent, #62758b),
+            title-weight: 400,
+            client: glass(#eff0f2, ink, #7f98b6, transparent, 0px),
+            caption: {
+                normal: glass(@linear-gradient(180deg, #edf3fa 0%, #d2e0f1 46%, #b6cce6 52%, #c7d8ed 100%), #ffffff, #5b779a, transparent, 4px),
+                hover: glass(@linear-gradient(180deg, #e7f5fe 0%, #b2defa 46%, #88c6f1 52%, #a5daf9 100%), #ffffff, #5b779a, transparent, 4px),
+                pressed: glass(@linear-gradient(180deg, #a9c3dd 0%, #88aace 46%, #6890bb 52%, #86aed4 100%), #ffffff, #5b779a, transparent, 4px),
+                focused: glass(@linear-gradient(180deg, #edf3fa 0%, #d2e0f1 46%, #b6cce6 52%, #c7d8ed 100%), #ffffff, #5b779a, transparent, 4px),
+                disabled: glass(@linear-gradient(180deg, #edf3fa 0%, #d2e0f1 46%, #b6cce6 52%, #c7d8ed 100%), #ffffff80, #5b779a, transparent, 4px),
+            },
+            close: {
+                normal: glass(@linear-gradient(180deg, #eab09f 0%, #d67862 46%, #bf4631 52%, #cf6c52 100%), #ffffff, #762a1b, transparent, 4px),
+                hover: glass(@linear-gradient(180deg, #f9c0ad 0%, #ec7656 46%, #dc4023 52%, #ee825e 100%), #ffffff, #762a1b, transparent, 4px),
+                pressed: glass(@linear-gradient(180deg, #c98270 0%, #a94a35 46%, #8d2814 52%, #b0503a 100%), #ffffff, #762a1b, transparent, 4px),
+                focused: glass(@linear-gradient(180deg, #eab09f 0%, #d67862 46%, #bf4631 52%, #cf6c52 100%), #ffffff, #762a1b, transparent, 4px),
+                disabled: glass(@linear-gradient(180deg, #eab09f 0%, #d67862 46%, #bf4631 52%, #cf6c52 100%), #ffffff80, #762a1b, transparent, 4px),
+            },
+            caption-width: 26px,
+            close-width: 43px,
+            caption-height: 19px,
+            caption-top: 1px,
+            caption-right: 0px,
+            caption-gap: -1px,
+            close-gap: -1px,
+            caption-joined: true,
+            glyph-shadow: #304767,
+            shine: #ffffff60,
+        },
+        bar: {
+            command: flat(@linear-gradient(180deg, #f5f8fd 0%, #e6eef9 48%, #dbe6f4 52%, #dfe9f6 100%), #1f3c60),
+            command-line: #9dacc1,
+            status: flat(@linear-gradient(180deg, #f0f4fa 0%, #e2e9f2 100%), ink),
+            status-line: #c2cfe0,
+            status-pane: flat(transparent, ink),
+            info: flat(#fffde3, #000000),
+            info-line: #ddce7c,
+            info-mark: #efbf10,
+            info-mark-line: #94760c,
+        },
+        tab: {
+            height: 23px,
+            drop: 2px,
+            line: 1px,
+            tab: {
+                normal: glass(@linear-gradient(180deg, #f4f5f7 0%, #eaecef 48%, #dcdfe4 52%, #d0d4da 100%), ink, #868a93, transparent, 2px),
+                hover: glass(@linear-gradient(180deg, #eef8fe 0%, #d6eefb 48%, #bce2f8 52%, #abd8f1 100%), ink, #868a93, transparent, 2px),
+                pressed: glass(@linear-gradient(180deg, #eef8fe 0%, #d6eefb 48%, #bce2f8 52%, #abd8f1 100%), ink, #868a93, transparent, 2px),
+                focused: glass(@linear-gradient(180deg, #f4f5f7 0%, #eaecef 48%, #dcdfe4 52%, #d0d4da 100%), ink, #868a93, transparent, 2px),
+                disabled: glass(#f3f4f5, faded, #868a93, transparent, 2px),
+            },
+            selected: glass(#ffffff, ink, #868a93, transparent, 2px),
+            panel: glass(#ffffff, ink, #868a93, transparent, 0px),
+        },
+    };
+}

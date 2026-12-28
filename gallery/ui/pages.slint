@@ -1,6 +1,7 @@
 // The list of the pages. There is one page for each widget. The gallery window
 // and the screenshot tests both use these pages.
 
+import { WindowFramePage } from "pages/window-frame.slint";
 import { ButtonPage } from "pages/button.slint";
 import { CommandButtonPage } from "pages/command-button.slint";
 import { CheckBoxPage } from "pages/check-box.slint";
@@ -20,6 +21,7 @@ import { FieldLabelPage } from "pages/field-label.slint";
 import { HeadingPage } from "pages/heading.slint";
 
 export enum Page {
+    window-frame,
     button,
     command-button,
     check-box,
@@ -44,6 +46,7 @@ export component PageView inherits Rectangle {
     preferred-width: 100%;
     preferred-height: 100%;
     HorizontalLayout {
+        if root.page == Page.window-frame: WindowFramePage { }
         if root.page == Page.button: ButtonPage { }
         if root.page == Page.command-button: CommandButtonPage { }
         if root.page == Page.check-box: CheckBoxPage { }

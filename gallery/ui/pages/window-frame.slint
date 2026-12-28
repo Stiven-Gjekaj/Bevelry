@@ -1,0 +1,38 @@
+import { CaptionKind, FieldLabel, WidgetState, WindowFrame } from "@bevelry";
+import { Sample } from "base.slint";
+
+export component WindowFramePage inherits GridLayout {
+    padding: 12px;
+    spacing: 12px;
+    for shown[i] in [
+        { title: "Active", active: true, max: false, part: CaptionKind.none, state: WidgetState.live },
+        { title: "Not active", active: false, max: false, part: CaptionKind.none, state: WidgetState.live },
+        { title: "Minimize, hover", active: true, max: false, part: CaptionKind.minimize, state: WidgetState.hover },
+        { title: "Maximize, pressed", active: true, max: false, part: CaptionKind.maximize, state: WidgetState.pressed },
+        { title: "Close, hover", active: true, max: false, part: CaptionKind.close, state: WidgetState.hover },
+        { title: "Close, pressed", active: true, max: false, part: CaptionKind.close, state: WidgetState.pressed },
+        { title: "Maximized", active: true, max: true, part: CaptionKind.none, state: WidgetState.live },
+    ]: WindowFrame {
+        row: i / 2;
+        col: i.mod(2);
+        width: 230px;
+        height: 80px;
+        title: shown.title;
+        icon: Sample.icon;
+        active: shown.active;
+        maximized: shown.max;
+        show-caption: shown.part;
+        show-state: shown.state;
+        FieldLabel { text: "Client area"; horizontal-alignment: center; }
+    }
+    WindowFrame {
+        row: 3;
+        col: 1;
+        width: 230px;
+        height: 80px;
+        title: "A dialog with a long title that does not fit";
+        resizable: false;
+        can-minimize: false;
+        FieldLabel { text: "Close button only"; horizontal-alignment: center; }
+    }
+}

@@ -1,0 +1,245 @@
+// The frame of a window: the border, the title bar, and the caption buttons.
+// Use it in a window that has no frame from the system. The frame asks the
+// system to move the window when the person drags the title bar. The
+// application resizes the window when the person drags an edge.
+
+import { ControlStyle, SurfaceStyle, WidgetState } from "style.slint";
+import { Theme } from "theme.slint";
+import { Label, Looks, Surface } from "surface.slint";
+
+export enum ResizeEdge { north, south, east, west, north-east, north-west, south-east, south-west }
+
+export enum CaptionKind { none, minimize, maximize, restore, close }
+
+// The picture on a caption button. Rectangles draw it, so the lines are sharp.
+component Glyph inherits Rectangle {
+    in property <CaptionKind> kind;
+    in property <color> tint;
+    width: 9px;
+    height: 8px;
+
+    if root.kind == CaptionKind.minimize: Rectangle { x: 0; y: 6px; width: 7px; height: 2px; background: root.tint; }
+    if root.kind == CaptionKind.maximize: Rectangle {
+        border-width: 1px;
+        border-color: root.tint;
+        Rectangle { y: 0; height: 2px; background: root.tint; }
+    }
+    if root.kind == CaptionKind.restore: Rectangle {
+        // The window at the back: only the part that the front one leaves.
+        Rectangle { x: 3px; y: 0; width: 6px; height: 2px; background: root.tint; }
+        Rectangle { x: 3px; y: 0; width: 1px; height: 3px; background: root.tint; }
+        Rectangle { x: 8px; y: 0; width: 1px; height: 6px; background: root.tint; }
+        Rectangle { x: 6px; y: 5px; width: 3px; height: 1px; background: root.tint; }
+        // The window at the front.
+        Rectangle { x: 0; y: 3px; width: 6px; height: 5px; border-width: 1px; border-color: root.tint; }
+        Rectangle { x: 0; y: 3px; width: 6px; height: 2px; background: root.tint; }
+    }
+    if root.kind == CaptionKind.close: Rectangle {
+        for i in 7: Rectangle { x: i * 1px; y: i * 1px; width: 2px; height: 1px; background: root.tint; }
+        for i in 7: Rectangle { x: i * 1px; y: 6px - i * 1px; width: 2px; height: 1px; background: root.tint; }
+    }
+}
+
+component CaptionButton inherits Rectangle {
+    in property <CaptionKind> kind;
+    in property <string> name;
+    // True for the button at the left end and at the right end of the strip.
+    in property <bool> first;
+    in property <bool> last;
+    in property <CaptionKind> show-caption;
+    in property <WidgetState> show-state;
+    callback clicked();
+
+    property <bool> joined: Theme.frame.caption-joined;
+    property <ControlStyle> style: root.kind == CaptionKind.close ? Theme.frame.close : Theme.frame.caption;
+    property <WidgetState> state: Looks.resolve(root.show-caption == root.kind ? root.show-state : WidgetState.live,
+        true, touch.pressed, touch.has-hover, false);
+    property <SurfaceStyle> look: Looks.pick(root.style, root.state);
+    property <length> offset: root.state == WidgetState.pressed ? Theme.button.press-offset : 0px;
+
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-action-default => { root.clicked(); }
+
+    width: root.kind == CaptionKind.close ? Theme.frame.close-width : Theme.frame.caption-width;
+    height: Theme.frame.caption-height;
+
+    Surface {
+        look: root.look;
+        top-left: root.joined ? 0px : root.look.radius;
+        top-right: root.joined ? 0px : root.look.radius;
+        bottom-left: root.joined && !root.first ? 0px : root.look.radius;
+        bottom-right: root.joined && !root.last ? 0px : root.look.radius;
+    }
+
+    // The shine on the upper half of the glass.
+    if Theme.frame.shine != transparent: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: 8px;
+        background: @linear-gradient(180deg, Theme.frame.shine 0%, Theme.frame.shine.with-alpha(0.05) 100%);
+    }
+
+    // The glyph has a dark copy one pixel below it.
+    if Theme.frame.glyph-shadow != transparent: Glyph {
+        x: Math.floor((parent.width - self.width) / 2px) * 1px;
+        y: Math.floor((parent.height - self.height) / 2px) * 1px + 1px;
+        kind: root.kind;
+        tint: Theme.frame.glyph-shadow;
+    }
+    Glyph {
+        x: Math.floor((parent.width - self.width) / 2px) * 1px + root.offset;
+        y: Math.floor((parent.height - self.height) / 2px) * 1px + root.offset;
+        kind: root.kind;
+        tint: root.look.text;
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+component ResizeHandle inherits TouchArea {
+    in property <ResizeEdge> edge;
+    callback start(ResizeEdge);
+    pointer-event(event) => {
+        if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+            root.start(root.edge);
+        }
+    }
+}
+
+export component WindowFrame inherits Rectangle {
+    in property <string> title;
+    in property <image> icon;
+    // True when the system draws the frame. Then this component draws only
+    // the inside of the window.
+    in property <bool> system-frame;
+    in property <bool> maximized;
+    in property <bool> active: true;
+    in property <bool> resizable: true;
+    in property <bool> can-minimize: true;
+    // Holds one caption button in one state, for a gallery or a test.
+    in property <CaptionKind> show-caption;
+    in property <WidgetState> show-state;
+    callback minimize();
+    callback toggle-maximize();
+    callback close();
+    callback start-resize(ResizeEdge);
+
+    property <bool> drawn: !system-frame;
+    property <length> edge: drawn && !maximized ? Theme.frame.edge : 0px;
+    property <SurfaceStyle> look: root.active ? Theme.frame.active : Theme.frame.inactive;
+    property <SurfaceStyle> title-look: root.active ? Theme.frame.title : Theme.frame.title-inactive;
+    property <length> radius: root.maximized ? 0px : root.look.radius;
+
+    background: root.drawn ? transparent : Theme.face;
+
+    if root.drawn: Surface {
+        look: root.look;
+        top-left: root.radius;
+        top-right: root.radius;
+        bottom-left: root.radius;
+        bottom-right: root.radius;
+    }
+
+    VerticalLayout {
+        padding-left: root.edge;
+        padding-right: root.edge;
+        padding-bottom: root.edge;
+        padding-top: root.drawn && !root.maximized ? Theme.frame.title-top : 0px;
+        spacing: 0px;
+
+        if root.drawn: Rectangle {
+            height: Theme.frame.title-height;
+            background: root.title-look.face;
+
+            WindowMoveArea {
+                TouchArea {
+                    double-clicked => {
+                        if root.resizable {
+                            root.toggle-maximize();
+                        }
+                    }
+                }
+            }
+
+            if root.icon.width > 0: Image {
+                x: 3px;
+                y: Math.floor((parent.height - self.height) / 2px) * 1px;
+                source: root.icon;
+                width: 16px;
+                height: 16px;
+            }
+            Label {
+                x: root.icon.width > 0 ? 24px : 4px;
+                width: max(0px, strip.x - self.x - 4px);
+                height: parent.height;
+                text: root.title;
+                ink: root.title-look.text;
+                weight: Theme.frame.title-weight;
+            }
+
+            strip := HorizontalLayout {
+                x: parent.width - self.width - Theme.frame.caption-right;
+                y: Theme.frame.caption-top;
+                width: self.preferred-width;
+                height: Theme.frame.caption-height;
+                spacing: Theme.frame.close-gap;
+                if root.can-minimize || root.resizable: HorizontalLayout {
+                    spacing: Theme.frame.caption-gap;
+                    if root.can-minimize: CaptionButton {
+                        kind: CaptionKind.minimize;
+                        name: @tr("Minimize");
+                        first: true;
+                        show-caption: root.show-caption;
+                        show-state: root.show-state;
+                        clicked => { root.minimize(); }
+                    }
+                    if root.resizable: CaptionButton {
+                        kind: root.maximized ? CaptionKind.restore : CaptionKind.maximize;
+                        name: root.maximized ? @tr("Restore") : @tr("Maximize");
+                        first: !root.can-minimize;
+                        show-caption: root.show-caption;
+                        show-state: root.show-state;
+                        clicked => { root.toggle-maximize(); }
+                    }
+                }
+                CaptionButton {
+                    kind: CaptionKind.close;
+                    name: @tr("Close");
+                    first: !root.can-minimize && !root.resizable;
+                    last: true;
+                    show-caption: root.show-caption;
+                    show-state: root.show-state;
+                    clicked => { root.close(); }
+                }
+            }
+        }
+
+        // The client area.
+        Rectangle {
+            background: Theme.face;
+            if root.drawn: Surface { look: Theme.frame.client; }
+            VerticalLayout {
+                padding: root.drawn ? 1px : 0px;
+                @children
+            }
+        }
+    }
+
+    // The edges and the corners that resize the window.
+    if root.drawn && root.resizable && !root.maximized: Rectangle {
+        property <length> grip: Theme.frame.edge - 2px;
+        property <length> corner: 12px;
+        ResizeHandle { edge: ResizeEdge.north; x: grip; y: 0; width: parent.width - 2 * grip; height: min(grip, 3px); mouse-cursor: ns-resize; start(e) => { root.start-resize(e); } }
+        ResizeHandle { edge: ResizeEdge.south; x: grip; y: parent.height - grip; width: parent.width - 2 * grip; height: grip; mouse-cursor: ns-resize; start(e) => { root.start-resize(e); } }
+        ResizeHandle { edge: ResizeEdge.west; x: 0; y: grip; width: grip; height: parent.height - 2 * grip; mouse-cursor: ew-resize; start(e) => { root.start-resize(e); } }
+        ResizeHandle { edge: ResizeEdge.east; x: parent.width - grip; y: grip; width: grip; height: parent.height - 2 * grip; mouse-cursor: ew-resize; start(e) => { root.start-resize(e); } }
+        ResizeHandle { edge: ResizeEdge.north-west; x: 0; y: 0; width: corner; height: min(grip, 3px); mouse-cursor: nwse-resize; start(e) => { root.start-resize(e); } }
+        ResizeHandle { edge: ResizeEdge.north-east; x: parent.width - corner; y: 0; width: corner; height: min(grip, 3px); mouse-cursor: nesw-resize; start(e) => { root.start-resize(e); } }
+        ResizeHandle { edge: ResizeEdge.south-west; x: 0; y: parent.height - corner; width: corner; height: corner; mouse-cursor: nesw-resize; start(e) => { root.start-resize(e); } }
+        ResizeHandle { edge: ResizeEdge.south-east; x: parent.width - corner; y: parent.height - corner; width: corner; height: corner; mouse-cursor: nwse-resize; start(e) => { root.start-resize(e); } }
+    }
+}

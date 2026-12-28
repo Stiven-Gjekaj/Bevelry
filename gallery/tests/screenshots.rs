@@ -31,6 +31,7 @@ macro_rules! pages {
 }
 
 pages! {
+    window_frame "WindowFrame" WindowFrame 500 x 390
     button "Button" Button 440 x 210
     command_button "CommandButton" CommandButton 340 x 220
     check_box "CheckBox" CheckBox 330 x 175

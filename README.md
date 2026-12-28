@@ -8,7 +8,7 @@ _Glass or gray, with the same code_
 
 ![Rust](https://img.shields.io/badge/rust-134650?style=for-the-badge&logo=rust&logoColor=fff8e0)
 ![Slint](https://img.shields.io/badge/slint_1.18.1-2a7f8e?style=for-the-badge&logoColor=fff8e0)
-![Widgets](https://img.shields.io/badge/18_widgets-7cc4cf?style=for-the-badge&labelColor=7cc4cf&logoColor=134650)
+![Widgets](https://img.shields.io/badge/18_widgets-4a9fae?style=for-the-badge&logoColor=fff8e0)
 ![Themes](https://img.shields.io/badge/2_themes-e9d8a6?style=for-the-badge&logoColor=134650)
 [![MIT licence](https://img.shields.io/badge/mit_licence-fff8e0?style=for-the-badge&logoColor=134650)](LICENSE)
 

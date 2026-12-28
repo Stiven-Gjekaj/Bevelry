@@ -1,0 +1,11 @@
+import { CheckBox, WidgetState } from "@bevelry";
+import { Line, Sample, Sheet } from "base.slint";
+
+export component CheckBoxPage inherits Sheet {
+    for shown in Sample.states: Line {
+        name: shown.name;
+        CheckBox { text: "Clear"; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+        CheckBox { text: "Checked"; checked: true; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+        CheckBox { text: "Swatch"; checked: true; swatch: #2e8b57; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+    }
+}

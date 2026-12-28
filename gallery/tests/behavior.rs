@@ -123,6 +123,33 @@ fn a_command_button_follows_the_pointer() {
 }
 
 #[test]
+fn a_check_box_changes_with_one_click_and_with_the_space_bar() {
+    for look in LOOKS {
+        // The first box is clear. The second box of the same row is checked.
+        let stage = open(Page::CheckBox, look, 330, 175);
+        // The part inside the edge, because the edge also shows the focus.
+        let inner = |x: u32| part(&draw(&stage), x + 2, 16, 9, 9);
+        let clear = inner(86);
+        let checked = inner(143);
+        assert_ne!(clear, checked, "{}", look.name);
+
+        click(&stage, 92.0, 20.0);
+        leave(&stage);
+        assert_eq!(inner(86), checked, "a click sets the mark, {}", look.name);
+        click(&stage, 149.0, 20.0);
+        leave(&stage);
+        assert_eq!(inner(143), clear, "a click removes the mark, {}", look.name);
+        key(&stage, " ");
+        assert_eq!(
+            inner(143),
+            checked,
+            "the space bar sets the mark, {}",
+            look.name
+        );
+    }
+}
+
+#[test]
 fn a_disabled_button_ignores_the_pointer() {
     for look in LOOKS {
         let stage = open(Page::Button, look, 440, 210);

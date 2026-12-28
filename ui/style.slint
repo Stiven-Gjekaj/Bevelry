@@ -1,0 +1,174 @@
+// The shape of a theme. A theme is one value of `ThemeStyle`. A widget reads
+// that value and holds no color of its own.
+
+// The state that a widget draws. `live` follows the pointer and the keyboard.
+// The other values hold the widget in one state, for a gallery or a test.
+export enum WidgetState { live, normal, hover, pressed, focused, disabled }
+
+// One box: its face, the color of the text on it, and two lines around it.
+// The outer line is at the edge. The inner line is one pixel inside it.
+// The light color goes to the top and the left. The dark color goes to the
+// bottom and the right. When the two colors are equal, the line goes around
+// the box with round corners.
+export struct SurfaceStyle {
+    face: brush,
+    text: color,
+    outer-light: color,
+    outer-dark: color,
+    inner-light: color,
+    inner-dark: color,
+    radius: length,
+}
+
+// The five boxes of a control, one for each state.
+export struct ControlStyle {
+    normal: SurfaceStyle,
+    hover: SurfaceStyle,
+    pressed: SurfaceStyle,
+    focused: SurfaceStyle,
+    disabled: SurfaceStyle,
+}
+
+export struct TextStyle {
+    size: length,
+    heading-size: length,
+    body: color,
+    heading: color,
+    muted: color,
+    link: color,
+    placeholder: color,
+    placeholder-italic: bool,
+    // A copy of a disabled text, one pixel down and to the right.
+    disabled-shadow: color,
+    selection: color,
+    selection-text: color,
+}
+
+export struct FocusStyle {
+    ring: color,
+    dotted: bool,
+}
+
+export struct ButtonStyle {
+    height: length,
+    min-width: length,
+    // How far the text moves when the person holds the button down.
+    press-offset: length,
+    push: ControlStyle,
+    primary: ControlStyle,
+    command: ControlStyle,
+}
+
+export struct CheckStyle {
+    square: ControlStyle,
+}
+
+export struct FieldStyle {
+    height: length,
+    field: ControlStyle,
+    combo: ControlStyle,
+    // The small button with the arrow, inside the combo box.
+    combo-button: ControlStyle,
+    combo-button-width: length,
+}
+
+export struct PopupStyle {
+    surface: SurfaceStyle,
+    row-selected: SurfaceStyle,
+    row-height: length,
+    shadow: color,
+}
+
+export struct ScrollStyle {
+    width: length,
+    track: brush,
+    // The second color of a checked track, or transparent for a plain track.
+    track-dots: color,
+    arrow: ControlStyle,
+    thumb: ControlStyle,
+    // The lines in the middle of the thumb, or transparent for none.
+    grip: color,
+}
+
+export struct ListStyle {
+    surface: SurfaceStyle,
+    header: ControlStyle,
+    header-height: length,
+    sort-arrow: color,
+    // True puts the arrow of the sort after the title. False puts it at the
+    // top edge of the header.
+    sort-arrow-after-title: bool,
+    row-height: length,
+    row-hover: SurfaceStyle,
+    row-selected: SurfaceStyle,
+    // The space between the box of a selected row and the edge of the list.
+    row-inset: length,
+}
+
+export struct FrameStyle {
+    active: SurfaceStyle,
+    inactive: SurfaceStyle,
+    // The space between the edge of the window and the client area.
+    edge: length,
+    // The space above the title bar.
+    title-top: length,
+    title-height: length,
+    title: SurfaceStyle,
+    title-inactive: SurfaceStyle,
+    title-weight: int,
+    client: SurfaceStyle,
+    caption: ControlStyle,
+    close: ControlStyle,
+    caption-width: length,
+    close-width: length,
+    caption-height: length,
+    // The space above the caption buttons and to the right of them.
+    caption-top: length,
+    caption-right: length,
+    caption-gap: length,
+    close-gap: length,
+    // True joins the caption buttons into one strip with round lower corners.
+    caption-joined: bool,
+    glyph-shadow: color,
+    shine: color,
+}
+
+export struct BarStyle {
+    command: SurfaceStyle,
+    command-line: color,
+    status: SurfaceStyle,
+    status-line: color,
+    status-pane: SurfaceStyle,
+    info: SurfaceStyle,
+    info-line: color,
+    info-mark: color,
+    info-mark-line: color,
+}
+
+export struct TabStyle {
+    height: length,
+    // How far a tab that is not selected sits below the selected one.
+    drop: length,
+    // The thickness of the edge of the panel.
+    line: length,
+    tab: ControlStyle,
+    selected: SurfaceStyle,
+    panel: SurfaceStyle,
+}
+
+export struct ThemeStyle {
+    // The background of a window, and the background of its content.
+    face: color,
+    content: color,
+    text: TextStyle,
+    focus: FocusStyle,
+    button: ButtonStyle,
+    check: CheckStyle,
+    field: FieldStyle,
+    popup: PopupStyle,
+    scroll: ScrollStyle,
+    list: ListStyle,
+    frame: FrameStyle,
+    bar: BarStyle,
+    tab: TabStyle,
+}

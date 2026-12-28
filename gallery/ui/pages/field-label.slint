@@ -1,0 +1,8 @@
+import { FieldLabel, Theme } from "@bevelry";
+import { Sheet } from "base.slint";
+
+export component FieldLabelPage inherits Sheet {
+    FieldLabel { text: "Name:"; }
+    FieldLabel { width: 120px; text: "A long text that does not fit"; overflow: elide; }
+    FieldLabel { text: "Another color"; color: Theme.text.muted; }
+}

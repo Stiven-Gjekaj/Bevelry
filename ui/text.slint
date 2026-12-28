@@ -1,0 +1,11 @@
+// Text in the font and the colors of the theme.
+
+import { Theme } from "theme.slint";
+
+// The name of a field, next to it or above it.
+export component FieldLabel inherits Text {
+    color: Theme.text.body;
+    font-family: Theme.font-family;
+    font-size: Theme.text.size;
+    vertical-alignment: center;
+}

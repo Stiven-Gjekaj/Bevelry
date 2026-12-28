@@ -1,0 +1,27 @@
+[package]
+name = "bevelry-gallery"
+description = "A window that shows each widget of Bevelry in each state and theme"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+# The tests are in `tests/`. The library has none.
+[lib]
+test = false
+doctest = false
+
+[dependencies]
+slint.workspace = true
+
+[build-dependencies]
+bevelry.workspace = true
+slint-build.workspace = true
+
+[dev-dependencies]
+png.workspace = true
+
+[lints]
+workspace = true

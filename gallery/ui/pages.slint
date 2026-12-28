@@ -1,0 +1,17 @@
+// The list of the pages. There is one page for each widget. The gallery window
+// and the screenshot tests both use these pages.
+
+import { FieldLabelPage } from "pages/field-label.slint";
+
+export enum Page {
+    field-label,
+}
+
+export component PageView inherits Rectangle {
+    in property <Page> page;
+    preferred-width: 100%;
+    preferred-height: 100%;
+    HorizontalLayout {
+        if root.page == Page.field-label: FieldLabelPage { }
+    }
+}

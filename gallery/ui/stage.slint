@@ -1,0 +1,14 @@
+// A window with one page and nothing else, for the screenshot tests.
+
+import { Theme } from "@bevelry";
+import { Page, PageView } from "pages.slint";
+
+export component Stage inherits Window {
+    in property <Page> page;
+    background: Theme.face;
+    PageView {
+        width: 100%;
+        height: 100%;
+        page: root.page;
+    }
+}

@@ -1,0 +1,35 @@
+// The parts that the pages share.
+
+import { FieldLabel, Theme, WidgetState } from "@bevelry";
+
+export struct Shown { name: string, state: WidgetState }
+
+export global Sample {
+    // Every state that a page can hold. `live` comes first, and it follows the
+    // pointer.
+    out property <[Shown]> states: [
+        { name: "live", state: WidgetState.live },
+        { name: "normal", state: WidgetState.normal },
+        { name: "hover", state: WidgetState.hover },
+        { name: "pressed", state: WidgetState.pressed },
+        { name: "focused", state: WidgetState.focused },
+        { name: "disabled", state: WidgetState.disabled },
+    ];
+    out property <image> icon: @image-url("../window-icon.svg");
+    out property <[string]> planets: ["Mercury", "Venus", "Earth", "Mars"];
+    out property <string> prose: "The first line of a text.\nThe second line is longer, so it goes to the next line of the field when there is no room.\nThe third line.\nThe fourth line.\nThe fifth line.\nThe sixth line.";
+}
+
+export component Line inherits HorizontalLayout {
+    in property <string> name;
+    spacing: 10px;
+    alignment: start;
+    FieldLabel { width: 64px; text: root.name; color: Theme.text.muted; }
+    @children
+}
+
+export component Sheet inherits VerticalLayout {
+    padding: 12px;
+    spacing: 8px;
+    alignment: start;
+}

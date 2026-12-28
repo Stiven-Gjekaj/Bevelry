@@ -13,7 +13,7 @@ Link the issue this addresses, if any (for example, "Closes #12").
 ## Testing
 
 Explain how you verified the change.
-Name the operating system, because the pictures of the tests come from macOS.
+Name the operating system that you used.
 
 - [ ] I tested on: (Windows / macOS / Linux, and the version)
 - [ ] `cargo test` passes locally.

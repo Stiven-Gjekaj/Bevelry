@@ -4,7 +4,7 @@
 
 mod stage;
 
-use bevelry_gallery::Page;
+use bevelry_gallery::{Page, Theme, ThemeName};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, SharedString};
 use stage::{LOOKS, Picture, draw, open};
@@ -343,4 +343,29 @@ fn an_information_bar_closes() {
         leave(&stage);
         assert_ne!(before.as_bytes(), draw(&stage).as_bytes(), "{}", look.name);
     }
+}
+
+#[test]
+fn an_application_can_give_its_own_theme() {
+    let [aero, _, windows_98] = LOOKS;
+    let expected = draw(&open(Page::Button, windows_98, 440, 210));
+
+    // The application starts with a style and changes one value of it.
+    let stage = open(Page::Button, windows_98, 440, 210);
+    let theme = stage.global::<Theme<'_>>();
+    let mut style = theme.get_style();
+    theme.set_name(ThemeName::Custom);
+    let default = draw(&stage);
+    assert_eq!(
+        default.as_bytes(),
+        draw(&open(Page::Button, aero, 440, 210)).as_bytes(),
+        "the custom theme starts as Aero"
+    );
+    theme.set_custom(style.clone());
+    assert_eq!(expected.as_bytes(), draw(&stage).as_bytes());
+
+    style.button.push.normal.face = slint::Color::from_rgb_u8(200, 0, 0).into();
+    theme.set_custom(style);
+    let picture = draw(&stage);
+    assert_eq!(part(&picture, 92, 16, 1, 1), [[200, 0, 0, 255]]);
 }

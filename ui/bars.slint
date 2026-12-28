@@ -21,3 +21,31 @@ export component CommandBar inherits Rectangle {
         @children
     }
 }
+
+// A bar at the bottom of a window, with one text.
+export component StatusBar inherits Rectangle {
+    in property <string> text;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+    height: 23px;
+    Surface { look: Theme.bar.status; }
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Theme.bar.status-line;
+    }
+    Surface {
+        x: 2px;
+        y: 2px;
+        width: parent.width - 4px;
+        height: parent.height - 4px;
+        look: Theme.bar.status-pane;
+    }
+    Label {
+        x: 8px;
+        width: parent.width - 16px;
+        height: parent.height;
+        text: root.text;
+        ink: Theme.bar.status.text;
+    }
+}

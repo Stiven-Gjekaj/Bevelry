@@ -44,6 +44,7 @@ pages! {
     tab_bar "TabBar" TabBar 345 x 110
     tab_panel "TabPanel" TabPanel 300 x 140
     command_bar "CommandBar" CommandBar 385 x 60
+    status_bar "StatusBar" StatusBar 385 x 110
     field_label "FieldLabel" FieldLabel 260 x 75
     heading "Heading" Heading 200 x 75
 }

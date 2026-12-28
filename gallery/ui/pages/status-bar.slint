@@ -1,0 +1,8 @@
+import { StatusBar } from "@bevelry";
+import { Sheet } from "base.slint";
+
+export component StatusBarPage inherits Sheet {
+    StatusBar { width: 360px; text: "8 objects"; }
+    StatusBar { width: 160px; text: "A long text that does not fit in the bar"; }
+    StatusBar { width: 360px; }
+}

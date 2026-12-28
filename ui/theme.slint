@@ -1,0 +1,43 @@
+// The theme that all widgets read. An application sets `name` and `dark`. It
+// can also give a theme of its own in `custom`.
+
+import {
+    BarStyle, ButtonStyle, CheckStyle, FieldStyle, FocusStyle, FrameStyle,
+    ListStyle, PopupStyle, ScrollStyle, TabStyle, TextStyle, ThemeStyle
+} from "style.slint";
+import { Aero } from "themes/aero.slint";
+import { AeroDark } from "themes/aero-dark.slint";
+import { Windows98 } from "themes/windows-98.slint";
+
+export enum ThemeName { aero, windows-98, custom }
+
+export global Theme {
+    in-out property <ThemeName> name: ThemeName.aero;
+    // Selects the dark form of a theme that has one. Only Aero has one.
+    in-out property <bool> dark;
+    // The font of all text. The empty text selects the font of the system.
+    in-out property <string> font-family;
+    // The style that `ThemeName.custom` selects.
+    in-out property <ThemeStyle> custom: Aero.style;
+
+    out property <ThemeStyle> style: root.name == ThemeName.custom ? root.custom
+        : root.name == ThemeName.windows-98 ? Windows98.style
+        : root.dark ? AeroDark.style
+        : Aero.style;
+
+    // The parts of the style. A widget reads the part that it needs, so a
+    // change of one part does not touch the other widgets.
+    out property <color> face: root.style.face;
+    out property <color> content: root.style.content;
+    out property <TextStyle> text: root.style.text;
+    out property <FocusStyle> focus: root.style.focus;
+    out property <ButtonStyle> button: root.style.button;
+    out property <CheckStyle> check: root.style.check;
+    out property <FieldStyle> field: root.style.field;
+    out property <PopupStyle> popup: root.style.popup;
+    out property <ScrollStyle> scroll: root.style.scroll;
+    out property <ListStyle> list: root.style.list;
+    out property <FrameStyle> frame: root.style.frame;
+    out property <BarStyle> bar: root.style.bar;
+    out property <TabStyle> tab: root.style.tab;
+}

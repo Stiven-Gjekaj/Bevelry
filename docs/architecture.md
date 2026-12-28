@@ -72,7 +72,12 @@ a pressed button without a pointer. An application does not need it.
   picture.
 
 A picture belongs to one version of Slint. This is one reason why the project
-pins Slint. The accepted pictures come from macOS.
+pins Slint. The accepted pictures come from macOS, and Linux and Windows give the
+same pixels.
+
+`.github/workflows/ci.yml` runs the format check, the lints, and all tests on the
+three systems for each push to `main` and for each pull request. When a picture
+changes, the run keeps the new one as an artifact.
 
 ## The Slint version
 

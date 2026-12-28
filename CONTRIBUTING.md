@@ -57,8 +57,8 @@ If the change is correct, look at the new pictures and accept them:
 BEVELRY_ACCEPT=1 cargo test -p bevelry-gallery --test screenshots
 ```
 
-The pictures come from the software renderer of Slint 1.18.1 on macOS. A
-different version of Slint can change them. Put new pictures for a new version
+The pictures come from the software renderer of Slint 1.18.1 on macOS. Linux and
+Windows give the same pixels, and the CI compares them on all three. A different version of Slint can change them. Put new pictures for a new version
 in a commit of their own.
 
 The software renderer does not round the corners of a gradient. Some pictures

@@ -29,8 +29,9 @@ _Glass or gray, with the same code_
 
 > [!NOTE]
 > **Bevelry is new.** All 18 widgets work in each theme, and each one has
-> screenshot tests. The tests run on macOS only. Nobody has tested Windows or
-> Linux yet. Bevelry is not on crates.io. See [CHANGELOG.md](CHANGELOG.md).
+> screenshot tests. The tests pass on Linux, macOS, and Windows. Nobody has used
+> the gallery on a Linux or a Windows desktop yet. Bevelry is not on crates.io.
+> See [CHANGELOG.md](CHANGELOG.md).
 
 ---
 

@@ -1,0 +1,185 @@
+// The Windows 98 theme: gray boxes with a light edge and a dark edge.
+//
+// The colors are the plain colors of the 16-color palette and the grays
+// between them.
+
+import { ControlStyle, SurfaceStyle, ThemeStyle } from "../style.slint";
+
+export global Windows98 {
+    // A box with four edge colors and square corners.
+    pure function edged(face: brush, text: color, outer-light: color, outer-dark: color, inner-light: color, inner-dark: color) -> SurfaceStyle {
+        { face: face, text: text, outer-light: outer-light, outer-dark: outer-dark, inner-light: inner-light, inner-dark: inner-dark, radius: 0px }
+    }
+    // A box with no edge.
+    pure function flat(face: brush, text: color) -> SurfaceStyle {
+        edged(face, text, transparent, transparent, transparent, transparent)
+    }
+    // A box that stands out of the window.
+    pure function raised(text: color) -> SurfaceStyle {
+        edged(#c0c0c0, text, #ffffff, #000000, #dfdfdf, #808080)
+    }
+    // A box that goes into the window.
+    pure function sunken(face: brush, text: color) -> SurfaceStyle {
+        edged(face, text, #808080, #ffffff, #000000, #dfdfdf)
+    }
+    // A raised box with one thin edge.
+    pure function thin-raised() -> SurfaceStyle {
+        edged(#c0c0c0, #000000, #ffffff, #808080, transparent, transparent)
+    }
+    // A sunken box with one thin edge.
+    pure function thin-sunken() -> SurfaceStyle {
+        edged(#c0c0c0, #000000, #808080, #ffffff, transparent, transparent)
+    }
+    // A raised box that the person holds down.
+    pure function held() -> SurfaceStyle {
+        edged(#c0c0c0, #000000, #000000, #000000, #808080, #808080)
+    }
+
+    property <ControlStyle> push: {
+        normal: raised(#000000),
+        hover: raised(#000000),
+        pressed: held(),
+        focused: raised(#000000),
+        disabled: raised(#808080),
+    };
+    property <SurfaceStyle> primary: edged(#c0c0c0, #000000, #000000, #000000, #ffffff, #808080);
+    property <ControlStyle> field: {
+        normal: sunken(#ffffff, #000000),
+        hover: sunken(#ffffff, #000000),
+        pressed: sunken(#ffffff, #000000),
+        focused: sunken(#ffffff, #000000),
+        disabled: sunken(#c0c0c0, #808080),
+    };
+
+    out property <ThemeStyle> style: {
+        face: #c0c0c0,
+        content: #ffffff,
+        text: {
+            size: 12px,
+            heading-size: 15px,
+            body: #000000,
+            heading: #000080,
+            muted: #606060,
+            link: #0000ff,
+            placeholder: #808080,
+            placeholder-italic: false,
+            disabled-shadow: #ffffff,
+            selection: #000080,
+            selection-text: #ffffff,
+        },
+        focus: { ring: #000000, dotted: true },
+        button: {
+            height: 23px,
+            min-width: 75px,
+            press-offset: 1px,
+            push: push,
+            primary: {
+                normal: primary,
+                hover: primary,
+                pressed: held(),
+                focused: primary,
+                disabled: raised(#808080),
+            },
+            command: {
+                normal: flat(transparent, #000000),
+                hover: thin-raised(),
+                pressed: thin-sunken(),
+                focused: flat(transparent, #000000),
+                disabled: flat(transparent, #808080),
+            },
+        },
+        check: { square: field },
+        field: {
+            height: 23px,
+            field: field,
+            combo: {
+                normal: sunken(#ffffff, #000000),
+                hover: sunken(#ffffff, #000000),
+                pressed: sunken(#ffffff, #000000),
+                focused: sunken(#000080, #ffffff),
+                disabled: sunken(#c0c0c0, #808080),
+            },
+            combo-button: push,
+            combo-button-width: 16px,
+        },
+        popup: {
+            surface: edged(#ffffff, #000000, #000000, #000000, transparent, transparent),
+            row-selected: flat(#000080, #ffffff),
+            row-height: 18px,
+            shadow: transparent,
+        },
+        scroll: {
+            width: 16px,
+            track: #c0c0c0,
+            track-dots: #ffffff,
+            arrow: push,
+            thumb: {
+                normal: raised(#000000),
+                hover: raised(#000000),
+                pressed: raised(#000000),
+                focused: raised(#000000),
+                disabled: raised(#808080),
+            },
+            grip: transparent,
+        },
+        list: {
+            surface: sunken(#ffffff, #000000),
+            header: push,
+            header-height: 20px,
+            sort-arrow: #808080,
+            sort-arrow-after-title: true,
+            row-height: 18px,
+            row-hover: flat(transparent, #000000),
+            row-selected: flat(#000080, #ffffff),
+            row-inset: 0px,
+        },
+        frame: {
+            active: edged(#c0c0c0, #000000, #dfdfdf, #000000, #ffffff, #808080),
+            inactive: edged(#c0c0c0, #000000, #dfdfdf, #000000, #ffffff, #808080),
+            edge: 4px,
+            title-top: 4px,
+            title-height: 20px,
+            title: flat(@linear-gradient(90deg, #000080 0%, #1080d0 100%), #ffffff),
+            title-inactive: flat(@linear-gradient(90deg, #808080 0%, #b8b8b8 100%), #d8d8d8),
+            title-weight: 700,
+            client: flat(#c0c0c0, #000000),
+            caption: push,
+            close: push,
+            caption-width: 16px,
+            close-width: 16px,
+            caption-height: 14px,
+            caption-top: 2px,
+            caption-right: 2px,
+            caption-gap: 0px,
+            close-gap: 2px,
+            caption-joined: false,
+            glyph-shadow: transparent,
+            shine: transparent,
+        },
+        bar: {
+            command: thin-raised(),
+            command-line: transparent,
+            status: flat(#c0c0c0, #000000),
+            status-line: transparent,
+            status-pane: thin-sunken(),
+            info: edged(#ffffe0, #000000, #000000, #000000, transparent, transparent),
+            info-line: transparent,
+            info-mark: #ffff00,
+            info-mark-line: #000000,
+        },
+        tab: {
+            height: 22px,
+            drop: 2px,
+            line: 2px,
+            tab: {
+                normal: raised(#000000),
+                hover: raised(#000000),
+                pressed: raised(#000000),
+                focused: raised(#000000),
+                disabled: raised(#808080),
+            },
+            selected: raised(#000000),
+            panel: raised(#000000),
+        },
+    };
+}

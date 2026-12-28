@@ -1,3 +1,7 @@
+<div align="center">
+  <a href="README.md"><img src="assets/logo.svg" alt="Bevelry" height="44"></a>
+</div>
+
 # Contributing to Bevelry
 
 Read this page before you add a widget or a theme. Open an issue first if the

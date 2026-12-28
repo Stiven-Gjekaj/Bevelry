@@ -1,3 +1,7 @@
+<div align="center">
+  <a href="../README.md"><img src="../assets/logo.svg" alt="Bevelry" height="44"></a>
+</div>
+
 # Move HotDogStand to Bevelry
 
 The widgets come from `crates/hotdogstand/ui/aero` in HotDogStand. This page
@@ -36,14 +40,16 @@ Bevelry. Put them in a global of HotDogStand:
 Bevelry has no font. HotDogStand sets `Theme.font-family` to "Open Sans" and
 keeps its font files.
 
-## Faults that are corrected here
+## Faults that are corrected in both projects
 
-HotDogStand still has these faults:
+The first widgets of HotDogStand had these faults. Bevelry never had them in a
+version, and the main branch of HotDogStand now has the corrections too:
 
-- The first click on a `Button`, a `CheckBox`, or a `ComboBox` only takes the
-  focus. The person must click again. The `FocusScope` is above the
-  `TouchArea`, and it keeps the first press.
-- The thumb of a `ScrollArea` does not follow the wheel after the person uses
+- The first click on a `Button`, a `CheckBox`, or a `ComboBox` only took the
+  focus. The person had to click again. The `FocusScope` is above the
+  `TouchArea`, and it kept the first press.
+- The thumb of a `ScrollArea` did not follow the wheel after the person used
   the scroll bar. The bar writes its value, and this removes the binding.
-- The rows of a `DetailsList` and the text of a `TextArea` go below the scroll
+- The rows of a `DetailsList` and the text of a `TextArea` went below the scroll
   bar.
+- The thumb of a scroll bar did not stay below the pointer during a drag.

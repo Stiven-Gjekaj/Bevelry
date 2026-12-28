@@ -118,6 +118,11 @@ fn a_button_follows_the_pointer() {
 }
 
 #[test]
+fn a_command_button_follows_the_pointer() {
+    live_row_matches(Page::CommandButton, (340, 220), 12, 26, 34, false);
+}
+
+#[test]
 fn a_disabled_button_ignores_the_pointer() {
     for look in LOOKS {
         let stage = open(Page::Button, look, 440, 210);

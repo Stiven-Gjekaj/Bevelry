@@ -2,11 +2,13 @@
 // and the screenshot tests both use these pages.
 
 import { ButtonPage } from "pages/button.slint";
+import { CommandButtonPage } from "pages/command-button.slint";
 import { FieldLabelPage } from "pages/field-label.slint";
 import { HeadingPage } from "pages/heading.slint";
 
 export enum Page {
     button,
+    command-button,
     field-label,
     heading,
 }
@@ -17,6 +19,7 @@ export component PageView inherits Rectangle {
     preferred-height: 100%;
     HorizontalLayout {
         if root.page == Page.button: ButtonPage { }
+        if root.page == Page.command-button: CommandButtonPage { }
         if root.page == Page.field-label: FieldLabelPage { }
         if root.page == Page.heading: HeadingPage { }
     }

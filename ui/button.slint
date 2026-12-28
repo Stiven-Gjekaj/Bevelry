@@ -68,3 +68,60 @@ export component Button inherits Rectangle {
         }
     }
 }
+
+// A flat button that shows its box on hover, for a command bar.
+export component CommandButton inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> enabled: true;
+    // Draws a small arrow after the text, for a button that opens a menu.
+    in property <bool> has-menu;
+    // Holds the button in one state, for a gallery or a test.
+    in property <WidgetState> show-state;
+    callback clicked();
+
+    property <WidgetState> state: Looks.resolve(root.show-state, root.enabled, touch.pressed, touch.has-hover, false);
+    property <SurfaceStyle> look: Looks.pick(Theme.button.command, root.state);
+    property <length> offset: root.state == WidgetState.pressed ? Theme.button.press-offset : 0px;
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled { root.clicked(); }
+    }
+
+    height: 26px;
+    width: layout.preferred-width;
+
+    Surface { look: root.look; }
+
+    layout := HorizontalLayout {
+        x: root.offset;
+        y: root.offset;
+        padding-left: root.icon.width > 0 ? 6px : 10px;
+        padding-right: 10px;
+        spacing: 5px;
+        if root.icon.width > 0: Image {
+            source: root.icon;
+            width: 16px;
+            height: 16px;
+            y: (parent.height - 16px) / 2;
+            opacity: root.state == WidgetState.disabled ? 0.5 : 1;
+        }
+        Label {
+            text: root.text;
+            ink: root.look.text;
+            disabled: root.state == WidgetState.disabled;
+        }
+        if root.has-menu: Arrow {
+            y: (parent.height - self.height) / 2;
+            tint: root.look.text;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+}

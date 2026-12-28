@@ -1,0 +1,11 @@
+import { CommandButton, WidgetState } from "@bevelry";
+import { Line, Sample, Sheet } from "base.slint";
+
+export component CommandButtonPage inherits Sheet {
+    for shown in Sample.states: Line {
+        name: shown.name;
+        CommandButton { text: "Command"; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+        CommandButton { text: "Icon"; icon: Sample.icon; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+        CommandButton { text: "Menu"; has-menu: true; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+    }
+}

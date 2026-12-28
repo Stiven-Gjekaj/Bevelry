@@ -32,6 +32,7 @@ macro_rules! pages {
 
 pages! {
     button "Button" Button 440 x 210
+    command_button "CommandButton" CommandButton 340 x 220
     field_label "FieldLabel" FieldLabel 260 x 75
     heading "Heading" Heading 200 x 75
 }

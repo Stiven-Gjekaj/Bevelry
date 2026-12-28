@@ -192,3 +192,71 @@ fn a_combo_box_opens_and_takes_the_value_of_the_row() {
         );
     }
 }
+
+#[test]
+fn a_scroll_area_and_its_bar_stay_together() {
+    for look in LOOKS {
+        // The bar is at the right edge of the area, from y 12 to y 102.
+        let bar = |stage: &Stage| part(&draw(stage), 289, 12, 17, 90);
+        let lines = |stage: &Stage| part(&draw(stage), 86, 12, 200, 90);
+        let new = || open(Page::ScrollArea, look, 320, 185);
+
+        let stage = new();
+        let top = (bar(&stage), lines(&stage));
+        click(&stage, 298.0, 94.0);
+        leave(&stage);
+        let down = (bar(&stage), lines(&stage));
+        assert_ne!(top.0, down.0, "the thumb moves, {}", look.name);
+        assert_ne!(top.1, down.1, "the content moves, {}", look.name);
+        click(&stage, 298.0, 20.0);
+        leave(&stage);
+        assert_eq!(
+            top,
+            (bar(&stage), lines(&stage)),
+            "it comes back, {}",
+            look.name
+        );
+
+        // The person uses the bar first and the wheel after that. The thumb
+        // must still follow the content.
+        let position = LogicalPosition::new(150.0, 50.0);
+        send(
+            &stage,
+            WindowEvent::PointerScrolled {
+                position,
+                delta_x: 0.0,
+                delta_y: -500.0,
+            },
+        );
+        leave(&stage);
+        assert_ne!(
+            top.0,
+            bar(&stage),
+            "the thumb follows the wheel, {}",
+            look.name
+        );
+    }
+}
+
+#[test]
+fn the_thumb_stays_under_the_pointer_during_a_drag() {
+    for look in LOOKS {
+        let picture = |points: &[f32]| {
+            let stage = open(Page::ScrollArea, look, 320, 185);
+            press(&stage, 298.0, 36.0);
+            for y in points {
+                move_to(&stage, 298.0, *y);
+            }
+            release(&stage, 298.0, points[points.len() - 1]);
+            leave(&stage);
+            part(&draw(&stage), 86, 12, 220, 90)
+        };
+        // The way to a point does not change the result.
+        let direct = picture(&[50.0]);
+        let steps = picture(&[38.0, 41.0, 44.0, 47.0, 50.0]);
+        let back = picture(&[60.0, 40.0, 50.0]);
+        assert_ne!(direct, picture(&[36.0]), "the content moves, {}", look.name);
+        assert_eq!(direct, steps, "{}", look.name);
+        assert_eq!(direct, back, "{}", look.name);
+    }
+}

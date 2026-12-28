@@ -1,0 +1,25 @@
+import { FieldLabel, ScrollArea, Theme } from "@bevelry";
+import { Line, Sheet } from "base.slint";
+
+export component ScrollAreaPage inherits Sheet {
+    Line {
+        name: "long";
+        ScrollArea {
+            width: 220px;
+            height: 90px;
+            content-height: 240px;
+            background: Theme.content;
+            for i in 12: FieldLabel { x: 6px; y: i * 20px; height: 20px; text: "Line \{i + 1}"; }
+        }
+    }
+    Line {
+        name: "short";
+        ScrollArea {
+            width: 220px;
+            height: 60px;
+            content-height: 40px;
+            background: Theme.content;
+            for i in 2: FieldLabel { x: 6px; y: i * 20px; height: 20px; text: "Line \{i + 1}"; }
+        }
+    }
+}

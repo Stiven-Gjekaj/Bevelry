@@ -36,6 +36,7 @@ pages! {
     check_box "CheckBox" CheckBox 330 x 175
     combo_box "ComboBox" ComboBox 350 x 210
     drop_down_list "DropDownList" DropDownList 240 x 210
+    text_field "TextField" TextField 410 x 235
     scroll_bar "ScrollBar" ScrollBar 480 x 230
     scroll_area "ScrollArea" ScrollArea 320 x 185
     field_label "FieldLabel" FieldLabel 260 x 75

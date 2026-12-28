@@ -5,7 +5,7 @@
 mod stage;
 
 use bevelry_gallery::Page;
-use slint::platform::{PointerEventButton, WindowEvent};
+use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, SharedString};
 use stage::{LOOKS, Picture, draw, open};
 
@@ -188,6 +188,33 @@ fn a_combo_box_opens_and_takes_the_value_of_the_row() {
             part(&before, 84, 70, 200, 130),
             part(&after, 84, 70, 200, 130),
             "the list closes, {}",
+            look.name
+        );
+    }
+}
+
+#[test]
+fn a_text_field_takes_the_text_that_the_person_types() {
+    for look in LOOKS {
+        let stage = open(Page::TextField, look, 410, 235);
+        let text = |picture: &Picture| part(picture, 90, 16, 100, 15);
+        let before = draw(&stage);
+        click(&stage, 180.0, 23.0);
+        key(&stage, "x");
+        let after = draw(&stage);
+        assert_ne!(text(&before), text(&after), "{}", look.name);
+        // The last row is read only.
+        let read_only = |picture: &Picture| part(picture, 90, 202, 60, 15);
+        click(&stage, 180.0, 209.0);
+        key(&stage, Key::Home);
+        key(&stage, "x");
+        leave(&stage);
+        // A click in the first field takes the focus and the cursor away.
+        click(&stage, 180.0, 23.0);
+        assert_eq!(
+            read_only(&before),
+            read_only(&draw(&stage)),
+            "{}",
             look.name
         );
     }

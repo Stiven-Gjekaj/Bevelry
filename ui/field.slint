@@ -1,0 +1,71 @@
+// Text fields with one line and with many lines.
+
+import { SurfaceStyle, WidgetState } from "style.slint";
+import { Theme } from "theme.slint";
+import { ScrollArea } from "scroll.slint";
+import { Label, Looks, Surface } from "surface.slint";
+
+export component TextField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder;
+    in property <bool> enabled: true;
+    in property <bool> read-only;
+    // Holds the field in one state, for a gallery or a test.
+    in property <WidgetState> show-state;
+    callback edited(string);
+    callback accepted(string);
+
+    property <WidgetState> state: Looks.resolve(root.show-state, root.enabled, input.has-focus, touch.has-hover, false);
+    property <SurfaceStyle> look: Looks.pick(Theme.field.field, root.state);
+
+    accessible-role: text-input;
+    accessible-value: root.text;
+    accessible-placeholder-text: root.placeholder;
+    accessible-enabled: root.enabled;
+    accessible-read-only: root.read-only;
+    forward-focus: input;
+
+    public function select-all() {
+        input.select-all();
+    }
+
+    height: Theme.field.height;
+    min-width: 60px;
+
+    Surface { look: root.look; }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.text;
+        clicked => { input.focus(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
+        Rectangle {
+            clip: true;
+            if root.text == "" && !input.has-focus: Label {
+                width: parent.width;
+                height: parent.height;
+                text: root.placeholder;
+                ink: root.state == WidgetState.disabled ? root.look.text : Theme.text.placeholder;
+                italic: Theme.text.placeholder-italic;
+            }
+            input := TextInput {
+                text <=> root.text;
+                enabled: root.enabled;
+                read-only: root.read-only;
+                single-line: true;
+                color: root.look.text;
+                font-family: Theme.font-family;
+                font-size: Theme.text.size;
+                vertical-alignment: center;
+                selection-background-color: Theme.text.selection;
+                selection-foreground-color: Theme.text.selection-text;
+                edited => { root.edited(self.text); }
+                accepted => { root.accepted(self.text); }
+            }
+        }
+    }
+}

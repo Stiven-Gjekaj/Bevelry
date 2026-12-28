@@ -6,6 +6,7 @@ import { CommandButtonPage } from "pages/command-button.slint";
 import { CheckBoxPage } from "pages/check-box.slint";
 import { ComboBoxPage } from "pages/combo-box.slint";
 import { DropDownListPage } from "pages/drop-down-list.slint";
+import { TextFieldPage } from "pages/text-field.slint";
 import { ScrollBarPage } from "pages/scroll-bar.slint";
 import { ScrollAreaPage } from "pages/scroll-area.slint";
 import { FieldLabelPage } from "pages/field-label.slint";
@@ -17,6 +18,7 @@ export enum Page {
     check-box,
     combo-box,
     drop-down-list,
+    text-field,
     scroll-bar,
     scroll-area,
     field-label,
@@ -33,6 +35,7 @@ export component PageView inherits Rectangle {
         if root.page == Page.check-box: CheckBoxPage { }
         if root.page == Page.combo-box: ComboBoxPage { }
         if root.page == Page.drop-down-list: DropDownListPage { }
+        if root.page == Page.text-field: TextFieldPage { }
         if root.page == Page.scroll-bar: ScrollBarPage { }
         if root.page == Page.scroll-area: ScrollAreaPage { }
         if root.page == Page.field-label: FieldLabelPage { }

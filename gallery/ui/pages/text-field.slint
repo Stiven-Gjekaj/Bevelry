@@ -1,0 +1,14 @@
+import { TextField, WidgetState } from "@bevelry";
+import { Line, Sample, Sheet } from "base.slint";
+
+export component TextFieldPage inherits Sheet {
+    for shown in Sample.states: Line {
+        name: shown.name;
+        TextField { width: 150px; text: "Some text"; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+        TextField { width: 150px; placeholder: "Placeholder"; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+    }
+    Line {
+        name: "read only";
+        TextField { width: 150px; text: "Read only"; read-only: true; }
+    }
+}

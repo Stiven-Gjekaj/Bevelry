@@ -42,6 +42,7 @@ pages! {
     scroll_area "ScrollArea" ScrollArea 320 x 185
     details_list "DetailsList" DetailsList 360 x 400
     tab_bar "TabBar" TabBar 345 x 110
+    tab_panel "TabPanel" TabPanel 300 x 140
     field_label "FieldLabel" FieldLabel 260 x 75
     heading "Heading" Heading 200 x 75
 }

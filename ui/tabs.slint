@@ -75,3 +75,17 @@ export component TabBar inherits Rectangle {
         }
     }
 }
+
+export component TabPanel inherits Rectangle {
+    clip: true;
+    Surface {
+        y: -4px;
+        height: parent.height + 4px;
+        look: Theme.tab.panel;
+    }
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        @children
+    }
+}

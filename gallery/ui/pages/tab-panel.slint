@@ -1,0 +1,12 @@
+import { CheckBox, FieldLabel, TabBar, TabPanel } from "@bevelry";
+
+export component TabPanelPage inherits VerticalLayout {
+    padding: 12px;
+    alignment: start;
+    bar := TabBar { tabs: ["General", "View", "Search"]; }
+    TabPanel {
+        CheckBox { text: "Show the hidden files"; checked: true; }
+        CheckBox { text: "Show the status bar"; }
+        FieldLabel { text: "Tab \{bar.current-index + 1} is open."; }
+    }
+}

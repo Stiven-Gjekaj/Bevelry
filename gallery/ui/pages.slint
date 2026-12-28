@@ -13,6 +13,7 @@ import { ScrollAreaPage } from "pages/scroll-area.slint";
 import { DetailsListPage } from "pages/details-list.slint";
 import { TabBarPage } from "pages/tab-bar.slint";
 import { TabPanelPage } from "pages/tab-panel.slint";
+import { CommandBarPage } from "pages/command-bar.slint";
 import { FieldLabelPage } from "pages/field-label.slint";
 import { HeadingPage } from "pages/heading.slint";
 
@@ -29,6 +30,7 @@ export enum Page {
     details-list,
     tab-bar,
     tab-panel,
+    command-bar,
     field-label,
     heading,
 }
@@ -50,6 +52,7 @@ export component PageView inherits Rectangle {
         if root.page == Page.details-list: DetailsListPage { }
         if root.page == Page.tab-bar: TabBarPage { }
         if root.page == Page.tab-panel: TabPanelPage { }
+        if root.page == Page.command-bar: CommandBarPage { }
         if root.page == Page.field-label: FieldLabelPage { }
         if root.page == Page.heading: HeadingPage { }
     }

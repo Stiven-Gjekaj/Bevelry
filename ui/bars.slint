@@ -1,0 +1,23 @@
+// The command bar, the status bar, and the information bar.
+
+import { Theme } from "theme.slint";
+import { Label, Surface } from "surface.slint";
+
+// A bar at the top of a window. Put `CommandButton` elements in it.
+export component CommandBar inherits Rectangle {
+    height: 33px;
+    Surface { look: Theme.bar.command; }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.bar.command-line;
+    }
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 6px;
+        padding-top: 3px;
+        padding-bottom: 4px;
+        spacing: 2px;
+        @children
+    }
+}

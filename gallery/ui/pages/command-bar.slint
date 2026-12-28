@@ -1,0 +1,14 @@
+import { CommandBar, CommandButton, WidgetState } from "@bevelry";
+import { Sample, Sheet } from "base.slint";
+
+export component CommandBarPage inherits Sheet {
+    CommandBar {
+        width: 360px;
+        CommandButton { text: "New"; icon: Sample.icon; }
+        CommandButton { text: "Open"; show-state: WidgetState.hover; }
+        CommandButton { text: "Save"; show-state: WidgetState.pressed; }
+        CommandButton { text: "View"; has-menu: true; }
+        CommandButton { text: "Delete"; enabled: false; }
+        Rectangle { }
+    }
+}

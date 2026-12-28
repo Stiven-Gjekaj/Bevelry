@@ -1,0 +1,102 @@
+// A vertical scroll bar, and an area that scrolls with it.
+
+import { SurfaceStyle, WidgetState } from "style.slint";
+import { Theme } from "theme.slint";
+import { Arrow, Dots, Looks, Surface } from "surface.slint";
+
+export enum ScrollPart { none, up, down, thumb }
+
+export component ScrollBar inherits Rectangle {
+    // The position of the content, from 0 to `maximum`.
+    in-out property <length> value;
+    in property <length> maximum;
+    in property <length> page-size;
+    // The distance that one click on an arrow moves.
+    in property <length> step: 3 * Theme.list.row-height;
+    // Holds one part in one state, for a gallery or a test.
+    in property <ScrollPart> show-part;
+    in property <WidgetState> show-state;
+    callback scrolled(length);
+
+    property <bool> enabled: root.maximum > 0;
+    property <length> track: root.height - 2 * root.width;
+    property <length> thumb-size: !root.enabled ? root.track
+        : max(17px, root.track * root.page-size / (root.page-size + root.maximum));
+    property <length> thumb-y: root.width + (!root.enabled ? 0 : (root.track - root.thumb-size) * root.value / root.maximum);
+
+    function set-value(v: length) {
+        root.value = clamp(v, 0, max(0, root.maximum));
+        root.scrolled(root.value);
+    }
+
+    width: Theme.scroll.width;
+    min-height: 3 * root.width;
+    background: Theme.scroll.track;
+
+    if Theme.scroll.track-dots != transparent: Dots { tint: Theme.scroll.track-dots; }
+
+    // A click on the track moves one page.
+    TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            if self.mouse-y < root.thumb-y {
+                root.set-value(root.value - root.page-size);
+            } else {
+                root.set-value(root.value + root.page-size);
+            }
+        }
+    }
+
+    for part[i] in [ScrollPart.up, ScrollPart.down]: Surface {
+        property <WidgetState> state: Looks.resolve(root.show-part == part ? root.show-state : WidgetState.live,
+            root.enabled, arrow-touch.pressed, arrow-touch.has-hover, false);
+        look: Looks.pick(Theme.scroll.arrow, self.state);
+        x: 0;
+        y: i == 0 ? 0 : root.height - root.width;
+        width: root.width;
+        height: root.width;
+        Arrow {
+            property <length> offset: state == WidgetState.pressed ? Theme.button.press-offset : 0px;
+            x: Math.floor((parent.width - self.width) / 2px) * 1px + self.offset;
+            y: Math.floor((parent.height - self.height) / 2px) * 1px + self.offset;
+            up: i == 0;
+            tint: parent.look.text;
+        }
+        arrow-touch := TouchArea {
+            enabled: root.enabled;
+            clicked => { root.set-value(root.value + (i == 0 ? -1 : 1) * root.step); }
+        }
+    }
+
+    if root.enabled: Surface {
+        property <WidgetState> state: Looks.resolve(root.show-part == ScrollPart.thumb ? root.show-state : WidgetState.live,
+            true, thumb-touch.pressed, thumb-touch.has-hover, false);
+        look: Looks.pick(Theme.scroll.thumb, self.state);
+        x: 0;
+        y: root.thumb-y;
+        width: root.width;
+        height: root.thumb-size;
+
+        // The grip in the middle of the thumb.
+        if self.height > 20px && Theme.scroll.grip != transparent: VerticalLayout {
+            alignment: center;
+            spacing: 1px;
+            for line in 4: Rectangle {
+                height: 1px;
+                width: 7px;
+                x: (parent.width - 7px) / 2;
+                background: Theme.scroll.grip;
+            }
+        }
+
+        thumb-touch := TouchArea {
+            moved => {
+                // The thumb follows the pointer, so this distance is only the
+                // part that the thumb has not moved yet.
+                if self.pressed && root.track > root.thumb-size {
+                    root.set-value(root.value + (self.mouse-y - self.pressed-y) * root.maximum / (root.track - root.thumb-size));
+                }
+            }
+        }
+    }
+}

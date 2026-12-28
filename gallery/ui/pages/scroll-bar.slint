@@ -1,0 +1,35 @@
+import { FieldLabel, ScrollBar, ScrollPart, Theme, WidgetState } from "@bevelry";
+
+export component ScrollBarPage inherits HorizontalLayout {
+    padding: 12px;
+    spacing: 14px;
+    alignment: start;
+    for shown in [
+        { name: "live", part: ScrollPart.none, state: WidgetState.live },
+        { name: "up", part: ScrollPart.up, state: WidgetState.hover },
+        { name: "up", part: ScrollPart.up, state: WidgetState.pressed },
+        { name: "down", part: ScrollPart.down, state: WidgetState.hover },
+        { name: "down", part: ScrollPart.down, state: WidgetState.pressed },
+        { name: "thumb", part: ScrollPart.thumb, state: WidgetState.hover },
+        { name: "thumb", part: ScrollPart.thumb, state: WidgetState.pressed },
+        { name: "disabled", part: ScrollPart.none, state: WidgetState.live },
+    ]: VerticalLayout {
+        spacing: 4px;
+        FieldLabel { text: shown.name; color: Theme.text.muted; }
+        FieldLabel {
+            text: shown.state == WidgetState.hover ? "hover" : shown.state == WidgetState.pressed ? "pressed" : " ";
+            color: Theme.text.muted;
+        }
+        HorizontalLayout {
+            alignment: start;
+            ScrollBar {
+                height: 150px;
+                maximum: shown.name == "disabled" ? 0px : 200px;
+                page-size: 100px;
+                value: shown.name == "disabled" ? 0px : 60px;
+                show-part: shown.part;
+                show-state: shown.state;
+            }
+        }
+    }
+}

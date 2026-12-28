@@ -8,7 +8,7 @@ therefore waits for the first version of a new year.
 
 ## 2026.12.0
 
-The first version. It is not on crates.io.
+The first version. It has the tag `v1`. It is not on crates.io.
 
 - 18 widgets: `WindowFrame`, `Button`, `CommandButton`, `CheckBox`,
   `ComboBox`, `DropDownList`, `TextField`, `TextArea`, `ScrollBar`,

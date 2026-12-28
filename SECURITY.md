@@ -13,9 +13,7 @@ Older versions are not maintained.
 
 Report security problems privately, and not through a public issue.
 
-- Preferred: open a private security advisory with the "Report a vulnerability"
-  button on the Security tab of this repository.
-- Alternative: email the maintainer at stivenagostingjekaj@gmail.com.
+Email the maintainer at stivenagostingjekaj@gmail.com.
 
 Include the steps to reproduce, the version of Slint, and the impact as you
 understand it.

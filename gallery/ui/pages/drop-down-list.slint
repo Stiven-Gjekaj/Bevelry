@@ -1,0 +1,13 @@
+import { DropDownList } from "@bevelry";
+import { Line, Sample, Sheet } from "base.slint";
+
+export component DropDownListPage inherits Sheet {
+    Line {
+        name: "live";
+        DropDownList { width: 140px; model: Sample.planets; current-index: 2; }
+    }
+    Line {
+        name: "hover";
+        DropDownList { width: 140px; model: Sample.planets; current-index: 2; show-hover: 1; }
+    }
+}

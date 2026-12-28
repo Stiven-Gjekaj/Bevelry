@@ -1,0 +1,53 @@
+// A drop-down list. The person selects a value and cannot type one.
+
+import { SurfaceStyle, WidgetState } from "style.slint";
+import { Theme } from "theme.slint";
+import { Arrow, FocusRing, Label, Looks, Surface } from "surface.slint";
+
+// The list that a combo box opens. An application can also put it in a popup
+// of its own.
+export component DropDownList inherits Rectangle {
+    in property <[string]> model;
+    in property <int> current-index: -1;
+    // Marks one row as if the pointer is on it, for a gallery or a test.
+    in property <int> show-hover: -1;
+    callback selected(int);
+
+    accessible-role: list;
+    min-width: 120px;
+    preferred-height: root.model.length * Theme.popup.row-height + 2px;
+
+    drop-shadow-blur: 4px;
+    drop-shadow-offset-x: 2px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-color: Theme.popup.shadow;
+    background: Theme.popup.surface.face;
+
+    Surface { look: Theme.popup.surface; }
+    VerticalLayout {
+        padding: 1px;
+        alignment: start;
+        for item[i] in root.model: Rectangle {
+            property <bool> lit: touch.has-hover || i == root.show-hover;
+            accessible-role: list-item;
+            accessible-label: item;
+            accessible-item-selectable: true;
+            accessible-item-selected: i == root.current-index;
+            accessible-action-default => { root.selected(i); }
+            height: Theme.popup.row-height;
+            if self.lit: Surface { look: Theme.popup.row-selected; }
+            HorizontalLayout {
+                padding-left: 5px;
+                padding-right: 5px;
+                Label {
+                    text: item;
+                    ink: lit ? Theme.popup.row-selected.text : Theme.popup.surface.text;
+                    weight: i == root.current-index ? 600 : 400;
+                }
+            }
+            touch := TouchArea {
+                clicked => { root.selected(i); }
+            }
+        }
+    }
+}

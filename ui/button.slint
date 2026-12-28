@@ -1,0 +1,70 @@
+// Push buttons, the flat buttons of a command bar, and the check box.
+
+import { SurfaceStyle, WidgetState } from "style.slint";
+import { Theme } from "theme.slint";
+import { Arrow, FocusRing, Label, Looks, Surface } from "surface.slint";
+
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    // Marks the default button of a window.
+    in property <bool> primary;
+    // Holds the button in one state, for a gallery or a test.
+    in property <WidgetState> show-state;
+    callback clicked();
+
+    property <WidgetState> state: Looks.resolve(root.show-state, root.enabled, touch.pressed, touch.has-hover, focus.has-focus);
+    property <SurfaceStyle> look: Looks.pick(root.primary ? Theme.button.primary : Theme.button.push, root.state);
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled { root.clicked(); }
+    }
+    forward-focus: focus;
+
+    min-width: max(Theme.button.min-width, label.preferred-width + 20px);
+    height: Theme.button.height;
+
+    Surface { look: root.look; }
+
+    if focus.has-focus || root.state == WidgetState.focused: FocusRing {
+        x: 3px;
+        y: 3px;
+        width: parent.width - 6px;
+        height: parent.height - 6px;
+    }
+
+    label := Label {
+        width: parent.width;
+        height: parent.height;
+        text: root.text;
+        ink: root.look.text;
+        disabled: root.state == WidgetState.disabled;
+        align: center;
+        offset: root.state == WidgetState.pressed ? Theme.button.press-offset : 0px;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        // With the default, the first click only takes the focus, and the
+        // touch area below does not get it. The touch area takes the focus.
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == " " || event.text == "\n" {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+}

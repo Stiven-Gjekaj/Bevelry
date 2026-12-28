@@ -1,0 +1,11 @@
+import { Button, WidgetState } from "@bevelry";
+import { Line, Sample, Sheet } from "base.slint";
+
+export component ButtonPage inherits Sheet {
+    for shown in Sample.states: Line {
+        name: shown.name;
+        Button { text: "Button"; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+        Button { text: "Default"; primary: true; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+        Button { text: "A button with a long text"; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+    }
+}

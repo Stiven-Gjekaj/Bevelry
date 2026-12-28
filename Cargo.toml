@@ -1,0 +1,43 @@
+[workspace]
+resolver = "3"
+members = ["."]
+
+[workspace.package]
+version = "2026.12.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.97"
+repository = "https://github.com/Stiven-Gjekaj/Bevelry"
+
+[workspace.dependencies]
+bevelry = { path = "." }
+# The version of HotDogStand. Change it in both projects together.
+slint = "=1.18.1"
+slint-build = "=1.18.1"
+png = "=0.18.1"
+
+[workspace.lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+# `deny` and not `forbid`: the code that Slint generates allows unsafe code
+# for itself, and `forbid` refuses that.
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+
+[package]
+name = "bevelry"
+description = "Retro desktop widgets for Slint apps, with an Aero theme and a Windows 98 theme"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["slint", "gui", "widgets", "retro", "theme"]
+categories = ["gui"]
+include = ["/src", "/ui", "/README.md", "/LICENSE", "/CHANGELOG.md"]
+
+[lints]
+workspace = true

@@ -32,6 +32,7 @@ macro_rules! pages {
 
 pages! {
     field_label "FieldLabel" FieldLabel 260 x 75
+    heading "Heading" Heading 200 x 75
 }
 
 /// Looks for a widget that the library exports and that has no picture. The

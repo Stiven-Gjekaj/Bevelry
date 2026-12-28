@@ -1,0 +1,11 @@
+import { TabBar } from "@bevelry";
+import { Sheet } from "base.slint";
+
+export component TabBarPage inherits Sheet {
+    for selected in 3: TabBar {
+        width: 320px;
+        tabs: ["General", "View", "Search"];
+        current-index: selected;
+        show-hover: selected == 0 ? 2 : -1;
+    }
+}

@@ -311,3 +311,25 @@ fn a_list_moves_with_the_keyboard_and_shows_the_row() {
         );
     }
 }
+
+#[test]
+fn a_tab_opens_with_a_click() {
+    for look in LOOKS {
+        // On this page, bar n shows tab n. A click on the second tab of the
+        // first bar must give the picture of the second bar.
+        let stage = open(Page::TabBar, look, 345, 110);
+        let height = if look.name == "windows-98" { 22 } else { 23 };
+        let step = height + 8;
+        click(&stage, 104.0, 25.0);
+        leave(&stage);
+        let picture = draw(&stage);
+        // The third tab of the first bar holds the hover state, so it is not
+        // in the part.
+        assert_eq!(
+            part(&picture, 12, 12, 100, height),
+            part(&picture, 12, 12 + step, 100, height),
+            "{}",
+            look.name
+        );
+    }
+}

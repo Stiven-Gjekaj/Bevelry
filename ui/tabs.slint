@@ -1,0 +1,77 @@
+// A row of tabs, and the panel below it. Put the panel directly below the
+// row, with no space between them and with the same width. The row draws the
+// upper edge of the panel, so that the selected tab can open into it.
+
+import { SurfaceStyle, WidgetState } from "style.slint";
+import { Theme } from "theme.slint";
+import { Label, Looks, Surface } from "surface.slint";
+
+export component TabBar inherits Rectangle {
+    in property <[string]> tabs;
+    in-out property <int> current-index;
+    // Marks one tab as if the pointer is on it, for a gallery or a test.
+    in property <int> show-hover: -1;
+    callback changed(int);
+
+    function select(index: int) {
+        if index != root.current-index {
+            root.current-index = index;
+            root.changed(index);
+        }
+    }
+
+    accessible-role: AccessibleRole.tab-list;
+    height: Theme.tab.height;
+
+    // The upper edge of the panel.
+    Rectangle {
+        y: parent.height - Theme.tab.line;
+        height: Theme.tab.line;
+        clip: true;
+        Surface {
+            y: 0;
+            height: 20px;
+            look: Theme.tab.panel;
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 4px;
+        spacing: Theme.tab.line == 1px ? -1px : 0px;
+        alignment: start;
+        for tab[i] in root.tabs: Rectangle {
+            property <bool> selected: i == root.current-index;
+            property <SurfaceStyle> look: self.selected ? Theme.tab.selected
+                : Looks.pick(Theme.tab.tab, touch.has-hover || root.show-hover == i ? WidgetState.hover : WidgetState.normal);
+            accessible-role: AccessibleRole.tab;
+            accessible-label: tab;
+            accessible-item-selectable: true;
+            accessible-item-selected: self.selected;
+            accessible-action-default => { root.select(i); }
+            width: label.preferred-width + 20px;
+            // This box cuts off the lower edge of the tab.
+            Rectangle {
+                y: selected ? 0px : Theme.tab.drop;
+                height: parent.height - self.y - (selected ? 0px : Theme.tab.line);
+                clip: true;
+                Surface {
+                    y: 0;
+                    height: parent.height + 4px;
+                    look: look;
+                }
+                label := Label {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: parent.height;
+                    text: tab;
+                    ink: look.text;
+                    align: center;
+                }
+            }
+            touch := TouchArea {
+                clicked => { root.select(i); }
+            }
+        }
+    }
+}

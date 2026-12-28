@@ -51,3 +51,112 @@ export component DropDownList inherits Rectangle {
         }
     }
 }
+
+export component ComboBox inherits Rectangle {
+    in property <[string]> model;
+    in-out property <int> current-index: 0;
+    in property <bool> enabled: true;
+    // Holds the box in one state, for a gallery or a test.
+    in property <WidgetState> show-state;
+    callback selected(int);
+
+    property <string> current-text: root.current-index >= 0 && root.current-index < root.model.length
+        ? root.model[root.current-index] : "";
+    property <WidgetState> state: Looks.resolve(root.show-state, root.enabled, touch.pressed, touch.has-hover, focus.has-focus);
+    // The keyboard focus shows also when the pointer is on the box.
+    property <SurfaceStyle> look: Looks.pick(Theme.field.combo,
+        root.show-state == WidgetState.live && focus.has-focus && !touch.has-hover ? WidgetState.focused : root.state);
+    property <SurfaceStyle> button-look: Looks.pick(Theme.field.combo-button, root.state);
+
+    function choose(index: int) {
+        if root.enabled && index >= 0 && index < root.model.length && index != root.current-index {
+            root.current-index = index;
+            root.selected(index);
+        }
+    }
+
+    accessible-role: combobox;
+    accessible-value: root.current-text;
+    accessible-enabled: root.enabled;
+    accessible-expandable: true;
+    accessible-expanded: popup.is-open;
+    accessible-action-expand => { if root.enabled { popup.show(); } }
+    accessible-action-increment => { root.choose(root.current-index + 1); }
+    accessible-action-decrement => { root.choose(root.current-index - 1); }
+    forward-focus: focus;
+
+    height: Theme.field.height;
+    min-width: 90px;
+
+    Surface { look: root.look; }
+
+    Label {
+        x: 6px;
+        width: parent.width - Theme.field.combo-button-width - 10px;
+        height: parent.height;
+        text: root.current-text;
+        ink: root.look.text;
+        disabled: root.state == WidgetState.disabled;
+    }
+
+    Surface {
+        look: root.button-look;
+        x: parent.width - self.width - 2px;
+        y: 2px;
+        width: Theme.field.combo-button-width;
+        height: parent.height - 4px;
+        Arrow {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            tint: root.button-look.text;
+        }
+    }
+
+    if focus.has-focus || root.state == WidgetState.focused: FocusRing {
+        x: 3px;
+        y: 3px;
+        width: parent.width - Theme.field.combo-button-width - 6px;
+        height: parent.height - 6px;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            focus.focus();
+            popup.show();
+        }
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        // With the default, the first click only takes the focus, and the
+        // touch area below does not get it. The touch area takes the focus.
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == Key.UpArrow {
+                root.choose(root.current-index - 1);
+                return accept;
+            }
+            if event.text == Key.DownArrow {
+                root.choose(root.current-index + 1);
+                return accept;
+            }
+            if event.text == " " || event.text == "\n" {
+                popup.show();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    popup := PopupWindow {
+        x: 0;
+        y: root.height;
+        width: max(root.width, 120px);
+        DropDownList {
+            model: root.model;
+            current-index: root.current-index;
+            selected(i) => { root.choose(i); }
+        }
+    }
+}

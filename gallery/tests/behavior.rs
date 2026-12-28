@@ -158,3 +158,37 @@ fn a_disabled_button_ignores_the_pointer() {
         assert_eq!(before.as_bytes(), draw(&stage).as_bytes(), "{}", look.name);
     }
 }
+
+#[test]
+fn a_combo_box_opens_and_takes_the_value_of_the_row() {
+    for look in LOOKS {
+        let stage = open(Page::ComboBox, look, 350, 210);
+        // The text of the combo boxes: the first follows the pointer.
+        let text = |picture: &Picture| part(picture, 92, 16, 60, 15);
+        let before = draw(&stage);
+        click(&stage, 100.0, 22.0);
+        let open_list = draw(&stage);
+        assert_ne!(
+            before.as_bytes(),
+            open_list.as_bytes(),
+            "the list opens, {}",
+            look.name
+        );
+        // The first row of the list is below the box.
+        click(&stage, 100.0, 45.0);
+        leave(&stage);
+        let after = draw(&stage);
+        assert_ne!(
+            text(&before),
+            text(&after),
+            "the value changes, {}",
+            look.name
+        );
+        assert_eq!(
+            part(&before, 84, 70, 200, 130),
+            part(&after, 84, 70, 200, 130),
+            "the list closes, {}",
+            look.name
+        );
+    }
+}

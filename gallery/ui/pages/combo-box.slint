@@ -1,0 +1,10 @@
+import { ComboBox, WidgetState } from "@bevelry";
+import { Line, Sample, Sheet } from "base.slint";
+
+export component ComboBoxPage inherits Sheet {
+    for shown in Sample.states: Line {
+        name: shown.name;
+        ComboBox { width: 140px; model: Sample.planets; current-index: 2; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+        ComboBox { width: 100px; model: Sample.planets; current-index: -1; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+    }
+}

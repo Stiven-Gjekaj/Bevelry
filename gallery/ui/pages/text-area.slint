@@ -1,0 +1,10 @@
+import { TextArea, WidgetState } from "@bevelry";
+import { Line, Sample, Sheet } from "base.slint";
+
+export component TextAreaPage inherits Sheet {
+    for shown in Sample.states: Line {
+        name: shown.name;
+        TextArea { width: 170px; height: 64px; text: Sample.prose; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+        TextArea { width: 130px; height: 64px; placeholder: "Placeholder"; show-state: shown.state; enabled: shown.state != WidgetState.disabled; }
+    }
+}

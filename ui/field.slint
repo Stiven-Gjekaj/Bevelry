@@ -69,3 +69,78 @@ export component TextField inherits Rectangle {
         }
     }
 }
+
+export component TextArea inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder;
+    in property <bool> enabled: true;
+    in property <bool> read-only;
+    // Holds the field in one state, for a gallery or a test.
+    in property <WidgetState> show-state;
+    callback edited(string);
+
+    property <WidgetState> state: Looks.resolve(root.show-state, root.enabled, input.has-focus, touch.has-hover, false);
+    property <SurfaceStyle> look: Looks.pick(Theme.field.field, root.state);
+
+    accessible-role: text-input;
+    accessible-value: root.text;
+    accessible-placeholder-text: root.placeholder;
+    accessible-enabled: root.enabled;
+    accessible-read-only: root.read-only;
+    forward-focus: input;
+
+    min-height: 60px;
+
+    Surface { look: root.look; }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.text;
+        clicked => { input.focus(); }
+    }
+
+    area := ScrollArea {
+        x: 2px;
+        y: 2px;
+        width: parent.width - 4px;
+        height: parent.height - 4px;
+        content-height: input.preferred-height + 6px;
+
+        if root.text == "" && !input.has-focus: Label {
+            x: 3px;
+            y: 2px;
+            width: area.visible-width - 6px;
+            height: self.preferred-height;
+            text: root.placeholder;
+            ink: root.state == WidgetState.disabled ? root.look.text : Theme.text.placeholder;
+            italic: Theme.text.placeholder-italic;
+        }
+        input := TextInput {
+            x: 3px;
+            y: 2px;
+            // The text always leaves room for the scroll bar. The height of the
+            // text decides if there is a bar, so the width cannot ask for it.
+            width: parent.width - Theme.scroll.width - 6px;
+            height: max(self.preferred-height, area.height - 4px);
+            text <=> root.text;
+            enabled: root.enabled;
+            read-only: root.read-only;
+            single-line: false;
+            wrap: word-wrap;
+            color: root.look.text;
+            font-family: Theme.font-family;
+            font-size: Theme.text.size;
+            selection-background-color: Theme.text.selection;
+            selection-foreground-color: Theme.text.selection-text;
+            edited => { root.edited(self.text); }
+            // Keep the line of the cursor in view.
+            cursor-position-changed(position) => {
+                if position.y < area.offset {
+                    area.scroll-to(position.y);
+                } else if position.y + 20px > area.offset + area.height {
+                    area.scroll-to(position.y + 20px - area.height);
+                }
+            }
+        }
+    }
+}

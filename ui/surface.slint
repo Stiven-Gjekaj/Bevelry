@@ -1,0 +1,178 @@
+// The parts that each widget draws itself with.
+
+import { ControlStyle, SurfaceStyle, WidgetState } from "style.slint";
+import { Theme } from "theme.slint";
+
+export global Looks {
+    // The box of a control for a state.
+    public pure function pick(style: ControlStyle, state: WidgetState) -> SurfaceStyle {
+        state == WidgetState.hover ? style.hover
+            : state == WidgetState.pressed ? style.pressed
+            : state == WidgetState.focused ? style.focused
+            : state == WidgetState.disabled ? style.disabled
+            : style.normal
+    }
+    // The state that a control draws. A state that the caller holds wins over
+    // the pointer and the keyboard.
+    public pure function resolve(held: WidgetState, enabled: bool, pressed: bool, hover: bool, focused: bool) -> WidgetState {
+        !enabled ? WidgetState.disabled
+            : held != WidgetState.live ? held
+            : pressed ? WidgetState.pressed
+            : hover ? WidgetState.hover
+            : focused ? WidgetState.focused
+            : WidgetState.normal
+    }
+}
+
+// A line around a box. Two equal colors make one line with round corners. Two
+// different colors make four straight lines.
+component Ring inherits Rectangle {
+    in property <color> light;
+    in property <color> dark;
+
+    if root.light == root.dark && root.light != transparent: Rectangle {
+        border-width: 1px;
+        border-color: root.light;
+        border-top-left-radius: root.border-top-left-radius;
+        border-top-right-radius: root.border-top-right-radius;
+        border-bottom-left-radius: root.border-bottom-left-radius;
+        border-bottom-right-radius: root.border-bottom-right-radius;
+    }
+    if root.light != root.dark: Rectangle {
+        Rectangle { x: 0; y: 0; width: parent.width - 1px; height: 1px; background: root.light; }
+        Rectangle { x: 0; y: 0; width: 1px; height: parent.height - 1px; background: root.light; }
+        Rectangle { x: 0; y: parent.height - 1px; width: parent.width; height: 1px; background: root.dark; }
+        Rectangle { x: parent.width - 1px; y: 0; width: 1px; height: parent.height; background: root.dark; }
+    }
+}
+
+// The box of a widget.
+export component Surface inherits Rectangle {
+    in property <SurfaceStyle> look;
+    in property <length> top-left: root.look.radius;
+    in property <length> top-right: root.look.radius;
+    in property <length> bottom-left: root.look.radius;
+    in property <length> bottom-right: root.look.radius;
+
+    background: root.look.face;
+    border-top-left-radius: root.top-left;
+    border-top-right-radius: root.top-right;
+    border-bottom-left-radius: root.bottom-left;
+    border-bottom-right-radius: root.bottom-right;
+
+    Ring {
+        x: 1px;
+        y: 1px;
+        width: root.width - 2px;
+        height: root.height - 2px;
+        light: root.look.inner-light;
+        dark: root.look.inner-dark;
+        border-top-left-radius: max(0px, root.top-left - 1px);
+        border-top-right-radius: max(0px, root.top-right - 1px);
+        border-bottom-left-radius: max(0px, root.bottom-left - 1px);
+        border-bottom-right-radius: max(0px, root.bottom-right - 1px);
+    }
+    Ring {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        light: root.look.outer-light;
+        dark: root.look.outer-dark;
+        border-top-left-radius: root.top-left;
+        border-top-right-radius: root.top-right;
+        border-bottom-left-radius: root.bottom-left;
+        border-bottom-right-radius: root.bottom-right;
+    }
+}
+
+// A checked pattern of dots over the parent.
+export component Dots inherits Rectangle {
+    in property <color> tint;
+    Image {
+        source: @image-url("art/checker.png");
+        colorize: root.tint;
+        width: root.width;
+        height: root.height;
+        horizontal-tiling: repeat;
+        vertical-tiling: repeat;
+        image-rendering: pixelated;
+    }
+}
+
+// The mark of the keyboard focus.
+export component FocusRing inherits Rectangle {
+    if !Theme.focus.dotted: Rectangle {
+        border-width: 1px;
+        border-radius: 1px;
+        border-color: Theme.focus.ring.with-alpha(0.5);
+    }
+    if Theme.focus.dotted: Rectangle {
+        Rectangle { x: 0; y: 0; width: parent.width; height: 1px; Dots { tint: Theme.focus.ring; } }
+        Rectangle { x: 0; y: parent.height - 1px; width: parent.width; height: 1px; Dots { tint: Theme.focus.ring; } }
+        Rectangle { x: 0; y: 0; width: 1px; height: parent.height; Dots { tint: Theme.focus.ring; } }
+        Rectangle { x: parent.width - 1px; y: 0; width: 1px; height: parent.height; Dots { tint: Theme.focus.ring; } }
+    }
+}
+
+// One line of text in the font of the theme. A disabled text has a shadow when
+// the theme gives one.
+export component Label inherits Rectangle {
+    in property <string> text;
+    in property <color> ink: Theme.text.body;
+    in property <bool> disabled;
+    in property <int> weight: 400;
+    in property <bool> italic;
+    in property <TextHorizontalAlignment> align: TextHorizontalAlignment.left;
+    in property <length> offset;
+
+    preferred-width: front.preferred-width;
+    preferred-height: front.preferred-height;
+    min-width: 0px;
+    min-height: front.preferred-height;
+
+    if root.disabled && Theme.text.disabled-shadow != transparent: Text {
+        x: 1px + root.offset;
+        y: 1px + root.offset;
+        width: root.width;
+        height: root.height;
+        text: root.text;
+        color: Theme.text.disabled-shadow;
+        font-family: Theme.font-family;
+        font-size: Theme.text.size;
+        font-weight: root.weight;
+        horizontal-alignment: root.align;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    front := Text {
+        x: root.offset;
+        y: root.offset;
+        width: root.width;
+        height: root.height;
+        text: root.text;
+        color: root.ink;
+        font-family: Theme.font-family;
+        font-size: Theme.text.size;
+        font-weight: root.weight;
+        font-italic: root.italic;
+        horizontal-alignment: root.align;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+// A small triangle that points down or up.
+export component Arrow inherits Rectangle {
+    in property <bool> up;
+    in property <color> tint;
+    width: 7px;
+    height: 4px;
+    for i in 4: Rectangle {
+        x: i * 1px;
+        y: (root.up ? 3 - i : i) * 1px;
+        width: 7px - i * 2px;
+        height: 1px;
+        background: root.tint;
+    }
+}

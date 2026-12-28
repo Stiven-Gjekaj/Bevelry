@@ -1,0 +1,128 @@
+// The gallery window. It uses the widgets of the library for itself too.
+
+import {
+    CheckBox, ComboBox, CommandBar, DetailsList, FieldLabel, ListRow, ResizeEdge,
+    StatusBar, Theme, ThemeName, WindowFrame
+} from "@bevelry";
+import { Page, PageView } from "pages.slint";
+
+export component Gallery inherits Window {
+    // The list of the widgets, and the page of each one in the same order.
+    property <[ListRow]> widgets: [
+        { cells: [{ text: "WindowFrame" }] },
+        { cells: [{ text: "Button" }] },
+        { cells: [{ text: "CommandButton" }] },
+        { cells: [{ text: "CheckBox" }] },
+        { cells: [{ text: "ComboBox" }] },
+        { cells: [{ text: "DropDownList" }] },
+        { cells: [{ text: "TextField" }] },
+        { cells: [{ text: "TextArea" }] },
+        { cells: [{ text: "ScrollBar" }] },
+        { cells: [{ text: "ScrollArea" }] },
+        { cells: [{ text: "DetailsList" }] },
+        { cells: [{ text: "TabBar" }] },
+        { cells: [{ text: "TabPanel" }] },
+        { cells: [{ text: "CommandBar" }] },
+        { cells: [{ text: "StatusBar" }] },
+        { cells: [{ text: "InfoBar" }] },
+        { cells: [{ text: "FieldLabel" }] },
+        { cells: [{ text: "Heading" }] },
+    ];
+    property <[Page]> pages: [
+        Page.window-frame,
+        Page.button,
+        Page.command-button,
+        Page.check-box,
+        Page.combo-box,
+        Page.drop-down-list,
+        Page.text-field,
+        Page.text-area,
+        Page.scroll-bar,
+        Page.scroll-area,
+        Page.details-list,
+        Page.tab-bar,
+        Page.tab-panel,
+        Page.command-bar,
+        Page.status-bar,
+        Page.info-bar,
+        Page.field-label,
+        Page.heading,
+    ];
+    // The themes, and the name of each one in the same order.
+    property <[ThemeName]> themes: [ThemeName.aero, ThemeName.windows-98];
+    property <[string]> theme-names: ["Aero", "Windows 98"];
+    // The position of the theme and of the widget that the gallery shows.
+    in-out property <int> theme: 0;
+    in-out property <int> current: 0;
+    callback start-resize(ResizeEdge);
+    callback quit();
+
+    title: "Bevelry gallery";
+    icon: @image-url("window-icon.svg");
+    no-frame: true;
+    background: transparent;
+    preferred-width: 760px;
+    preferred-height: 560px;
+    min-width: 520px;
+    min-height: 320px;
+    default-font-family: Theme.font-family;
+
+    WindowFrame {
+        width: 100%;
+        height: 100%;
+        title: root.title;
+        icon: root.icon;
+        maximized: root.maximized;
+        minimize => { root.minimized = true; }
+        toggle-maximize => { root.maximized = !root.maximized; }
+        close => { root.quit(); }
+        start-resize(edge) => { root.start-resize(edge); }
+
+        VerticalLayout {
+            CommandBar {
+                FieldLabel { text: "  Theme:  "; color: Theme.bar.command.text; }
+                VerticalLayout {
+                    alignment: center;
+                    ComboBox {
+                        width: 130px;
+                        model: root.theme-names;
+                        current-index <=> root.theme;
+                        selected(i) => { Theme.name = root.themes[i]; }
+                    }
+                }
+                Rectangle { width: 10px; }
+                VerticalLayout {
+                    alignment: center;
+                    if Theme.name == ThemeName.aero: CheckBox {
+                        text: "Dark";
+                        checked: Theme.dark;
+                        toggled(on) => { Theme.dark = on; }
+                    }
+                }
+                Rectangle { horizontal-stretch: 1; }
+            }
+            HorizontalLayout {
+                vertical-stretch: 1;
+                padding: 8px;
+                spacing: 8px;
+                DetailsList {
+                    width: 150px;
+                    columns: [{ title: "Widget", width: 100px }];
+                    rows: root.widgets;
+                    current-index <=> root.current;
+                }
+                Rectangle {
+                    clip: true;
+                    PageView {
+                        x: 0;
+                        y: 0;
+                        width: parent.width;
+                        height: parent.height;
+                        page: root.pages[root.current];
+                    }
+                }
+            }
+            StatusBar { text: root.widgets[root.current].cells[0].text; }
+        }
+    }
+}

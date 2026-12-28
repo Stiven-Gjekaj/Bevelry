@@ -8,13 +8,18 @@ rust-version.workspace = true
 repository.workspace = true
 publish = false
 
-# The tests are in `tests/`. The library has none.
+# The tests are in `tests/`. The library and the program have none.
 [lib]
 test = false
 doctest = false
 
+[[bin]]
+name = "bevelry-gallery"
+path = "src/main.rs"
+test = false
+
 [dependencies]
-slint.workspace = true
+slint = { workspace = true, features = ["unstable-winit-030"] }
 
 [build-dependencies]
 bevelry.workspace = true

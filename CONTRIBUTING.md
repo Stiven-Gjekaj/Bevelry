@@ -4,6 +4,9 @@
 
 # Contributing to Bevelry
 
+Read the [rules of the ZeroWarnings organization](https://github.com/ZeroWarnings/.github/blob/main/CONTRIBUTING.md) first.
+They apply to this repository too.
+
 Read this page before you add a widget or a theme. Open an issue first if the
 change is large.
 

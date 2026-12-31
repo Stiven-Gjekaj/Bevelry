@@ -46,7 +46,7 @@ The name comes from the bevel, the light edge and the dark edge that make a
 flat box look like a button.
 
 The widgets come from
-[HotDogStand](https://github.com/Stiven-Gjekaj/HotDogStand), a ticket manager
+[HotDogStand](https://github.com/ZeroWarnings/HotDogStand), a ticket manager
 by the same author.
 
 ## Features
@@ -117,7 +117,7 @@ You need [rustup](https://rustup.rs). On Linux, Slint also needs the
 development files of fontconfig and xkbcommon.
 
 ```bash
-git clone https://github.com/Stiven-Gjekaj/Bevelry.git
+git clone https://github.com/ZeroWarnings/Bevelry.git
 ```
 
 ```bash
@@ -133,7 +133,7 @@ Bevelry needs Slint 1.18.1. Give Cargo the repository and the tag:
 slint = "=1.18.1"
 
 [build-dependencies]
-bevelry = { git = "https://github.com/Stiven-Gjekaj/Bevelry", tag = "v1" }
+bevelry = { git = "https://github.com/ZeroWarnings/Bevelry", tag = "v1" }
 slint-build = "=1.18.1"
 ```
 

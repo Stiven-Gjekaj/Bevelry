@@ -17,7 +17,7 @@
 ## Ask a question or report a problem
 
 - Search the existing
-  [issues](https://github.com/Stiven-Gjekaj/Bevelry/issues) first, in case
+  [issues](https://github.com/ZeroWarnings/Bevelry/issues) first, in case
   somebody has already asked.
 - If you found a bug, open a bug report.
 - If you want a widget or a theme, open a feature request.
